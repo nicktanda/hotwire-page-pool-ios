@@ -35,10 +35,21 @@ public final class PagePoolNavigator: NSObject {
         main.delegate = self
         main.webkitUIDelegate = self
         pool.navigatorDelegate = self
+        registerRouteDecisionHandlers([
+            AppNavigationRouteDecisionHandler(),
+            SafariViewControllerRouteDecisionHandler(),
+            SystemNavigationRouteDecisionHandler()
+        ])
         rootViewController.attach(main: main, pool: pool)
         pool.host = rootViewController
         pool.place(in: rootViewController.pageContainers)
         pool.observeSystem()
+    }
+
+    /// Registers the app's own route decision handlers behind the pool's check, which stops a page out of sight
+    /// leaving the app. Use this instead of `Hotwire.registerRouteDecisionHandlers`, which would replace the check.
+    public func registerRouteDecisionHandlers(_ handlers: [any RouteDecisionHandler]) {
+        Hotwire.registerRouteDecisionHandlers([PagePoolLeaveCheck(pool: pool)] + handlers)
     }
 
     public func start() {

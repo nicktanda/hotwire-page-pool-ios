@@ -242,6 +242,32 @@ final class PagePoolNavigatorTests: SiteTestCase {
         XCTAssertEqual(opened, [URL(string: reports)!])
     }
 
+    func testHotwiresRouterStopsAPageOutOfSightFromLeavingTheApp() throws {
+        let onScreen = try inboxComesForward(at: 100)
+        pool.now = { 100 + PagePoolRules.lateTapWindow + 0.1 }
+        let check = PagePoolLeaveCheck(pool: pool)
+        let away = URL(string: reports)!
+        let main = configuration(named: PagePool.mainNavigatorName)
+        let pageOnScreen = configuration(named: try XCTUnwrap(pool.name(of: onScreen.rootViewController)))
+
+        XCTAssertTrue(check.matches(location: away, configuration: main), "main is out of sight")
+        XCTAssertEqual(check.handle(location: away, configuration: main, navigator: pool.main), .cancel)
+        XCTAssertFalse(check.matches(location: away, configuration: pageOnScreen), "the page on screen may leave")
+    }
+
+    func testHotwiresRouterLeavesTheAppsOwnAddressesAndOtherNavigatorsAlone() throws {
+        _ = try inboxComesForward(at: 100)
+        pool.now = { 100 + PagePoolRules.lateTapWindow + 0.1 }
+        let check = PagePoolLeaveCheck(pool: pool)
+
+        XCTAssertFalse(check.matches(location: Self.startURL, configuration: configuration(named: PagePool.mainNavigatorName)))
+        XCTAssertFalse(check.matches(location: URL(string: reports)!, configuration: configuration(named: "an app's own")))
+    }
+
+    private func configuration(named name: String) -> Navigator.Configuration {
+        .init(name: name, startLocation: Self.startURL)
+    }
+
     // MARK: - Camera and microphone
 
     func testWithThePoolOffEveryPageAsksAsItWouldWithoutThePool() {

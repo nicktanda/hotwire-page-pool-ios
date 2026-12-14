@@ -46,6 +46,7 @@ The pool stays off until a page from your site says it's on, so an app pointed a
 - **Your own screen**: subclass `PagePoolWebViewController` instead of `HotwireWebViewController`.
 - **Your own message handlers** on each page: set `setUpPage`, and add them with `addForTheAppsPage` so only the app's own top frame can call them.
 - **Proposals and failures**: set `delegate`; it hears them after the pool.
+- **Your own route decision handlers**: register them with `registerRouteDecisionHandlers` on the navigator, not `Hotwire.registerRouteDecisionHandlers`. The navigator puts its own check first, which stops a page kept out of sight from opening Safari or another app over the page on screen.
 - **A link from outside the app**, such as a notification: call `route(url)`, so back returns to the page the person was on.
 - **A page signing out**: post `Notification.Name.pagePoolSignedOut` with the page's web view, and the pages from the old session go.
 - **State restoration**: return `stateRestorationActivity()` from your scene delegate, and pass it back to `restore(from:)` after `start()`.

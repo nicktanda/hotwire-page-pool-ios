@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  swiftlint:
+    name: SwiftLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Run SwiftLint
+        uses: norio-nomura/action-swiftlint@3.2.1
+        with:
+          args: --config .swiftlint.yml
+
+  test:
+    name: Test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Run JS tests
+        run: node --test Tests/js/
+
+      - name: Check the page scripts match the release they came from
+        if: ${{ hashFiles('page-scripts.version') != '' }}
+        run: |
+          if [ "$(cat page-scripts.version)" != "local" ]; then bin/sync-page-scripts --check; fi
+
+      - name: Run tests
+        run: xcodebuild test -scheme HotwirePagePool -destination "platform=iOS Simulator,name=iPhone 17" | xcpretty && exit ${PIPESTATUS[0]}
