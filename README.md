@@ -1,6 +1,6 @@
 # hotwire-page-pool-ios
 
-The page pool for Hotwire Native iOS: instant navigation by keeping several pages alive, each in its own web view, and loading likely next pages out of sight. See [hotwire-page-pool](https://github.com/hotwire-page-pool/hotwire-page-pool) for what it does and how the site sets it up.
+The page pool for Hotwire Native iOS: instant navigation by keeping several pages alive, each in its own web view, and loading likely next pages out of sight. See [hotwire-page-pool](https://github.com/nicktanda/hotwire-page-pool) for what it does and how the site sets it up.
 
 It depends only on Hotwire Native iOS (1.2.2), and there is nothing to configure in the app: every setting comes from your Rails app's `config/initializers/hotwire_page_pool.rb`, through the pages it serves.
 
@@ -9,7 +9,7 @@ It depends only on Hotwire Native iOS (1.2.2), and there is nothing to configure
 Add the package in Xcode, or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/hotwire-page-pool/hotwire-page-pool-ios", from: "0.1.0")
+.package(url: "https://github.com/nicktanda/hotwire-page-pool-ios", from: "0.1.0")
 ```
 
 Create a `PagePoolNavigator` in place of a `Navigator`:
