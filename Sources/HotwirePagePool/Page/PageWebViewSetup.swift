@@ -30,7 +30,7 @@ enum PageWebViewSetup {
     }
 
     static func source(of name: String) -> String? {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "js", subdirectory: "Resources") else { return nil }
+        guard let url = Bundle.module.url(forResource: name, withExtension: "js") else { return nil }
         return try? String(contentsOf: url, encoding: .utf8)
     }
 }

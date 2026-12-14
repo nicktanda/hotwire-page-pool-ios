@@ -14,7 +14,7 @@ let package = Package(
         .target(
             name: "HotwirePagePool",
             dependencies: [.product(name: "HotwireNative", package: "hotwire-native-ios")],
-            resources: [.copy("Resources")]
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "HotwirePagePoolTests",
