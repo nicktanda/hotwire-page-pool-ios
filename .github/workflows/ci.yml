@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Run JS tests
-        run: node --test Tests/js/
+        run: node --test Tests/js/*.test.mjs
 
       - name: Check the page scripts match the release they came from
         if: ${{ hashFiles('page-scripts.version') != '' }}

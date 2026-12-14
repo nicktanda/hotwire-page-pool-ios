@@ -66,7 +66,7 @@ bin/sync-page-scripts --check    # CI: fail if the copies differ from the releas
 
 ```sh
 xcodebuild test -scheme HotwirePagePool -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
-node --test Tests/js/
+node --test Tests/js/*.test.mjs
 ```
 
 ## Licence
