@@ -607,7 +607,9 @@ final class PagePoolTests: PagePoolTestCase {
 
     func testAPictureHeldOverThePageOnScreenWhileHotwireLoadsItIsReleasedAtTheLoadTimeout() throws {
         // Only a window in the app's scene is drawn, and a picture can only be taken of what has been drawn.
-        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first ?? { throw XCTSkip("a picture can only be taken in a window in the app's scene, which needs a host app") }())
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
+            throw XCTSkip("a picture can only be taken in a window in the app's scene, which needs a host app")
+        }
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
         window.rootViewController = parent

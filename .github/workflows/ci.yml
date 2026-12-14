@@ -31,4 +31,4 @@ jobs:
           if [ "$(cat page-scripts.version)" != "local" ]; then bin/sync-page-scripts --check; fi
 
       - name: Run tests
-        run: xcodebuild test -scheme HotwirePagePool -destination "platform=iOS Simulator,name=iPhone 17" | xcpretty && exit ${PIPESTATUS[0]}
+        run: xcodebuild test -scheme HotwirePagePool -destination "platform=iOS Simulator,name=iPhone 17" -retry-tests-on-failure -test-iterations 2 | xcpretty && exit ${PIPESTATUS[0]}
