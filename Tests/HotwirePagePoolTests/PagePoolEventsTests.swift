@@ -46,21 +46,21 @@ final class PagePoolEventsTests: SiteTestCase {
     func testAnAddressThatCantBeReadIsntReportedAtAll() throws {
         // A port that isn't a number makes the address unreadable, so its token can't be told apart from the rest.
         // (A space no longer does: iOS 17 and later read it as %20.)
-        PagePoolEvents.fallback("load timed out", ("url", "https://app.example.com:abc/app/leave?token=abc"))
-        PagePoolEvents.fallback("load timed out", ("url", URL(string: "https://app.example.com/app/leave?token=abc")!))
+        PagePoolEvents.fallback("load timed out", ("url", "https://app.example.com:abc/app/inbox?token=abc"))
+        PagePoolEvents.fallback("load timed out", ("url", URL(string: "https://app.example.com/app/inbox?token=abc")!))
 
         XCTAssertEqual(reported.map(\.line), [
             "load timed out url=unreadable address",
-            "load timed out url=https://app.example.com/app/leave"
+            "load timed out url=https://app.example.com/app/inbox"
         ])
     }
 
     func testAnAddressIsReportedWithoutWhatCouldCarryAToken() throws {
-        PagePoolEvents.fallback("load timed out", ("url", "https://app.example.com/app/leave?token=abc#here"))
+        PagePoolEvents.fallback("load timed out", ("url", "https://app.example.com/app/inbox?token=abc#here"))
         PagePoolEvents.fallback("load timed out", ("url", "https://app.example.com/login/auth_from_access_token/abc"))
 
         XCTAssertEqual(reported.map(\.line), [
-            "load timed out url=https://app.example.com/app/leave",
+            "load timed out url=https://app.example.com/app/inbox",
             "load timed out url=sign-in"
         ])
     }

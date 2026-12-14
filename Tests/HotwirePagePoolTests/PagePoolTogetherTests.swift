@@ -47,22 +47,22 @@ final class PagePoolTogetherTests: PagePoolTestCase {
 
     func testAPageThroughTheSpareComesForwardOnceReadyAndTheNextSpareWaitsUntilItHasFinishedLoading() throws {
         onHomeWithSpare()
-        let leaveHost = try XCTUnwrap(tapAndLeaveLoading(leave))
+        let inboxHost = try XCTUnwrap(tapAndLeaveLoading(inbox))
 
-        pool.onLoaded(pool.navigatorName(leaveHost), url: leave.absoluteString)
+        pool.onLoaded(pool.navigatorName(inboxHost), url: inbox.absoluteString)
         drainMainQueue()
 
-        assertAtRest(onScreen: leave)
-        XCTAssertNil(pool.state.warmHostId, "Leave is still loading, so the next spare waits")
+        assertAtRest(onScreen: inbox)
+        XCTAssertNil(pool.state.warmHostId, "Inbox is still loading, so the next spare waits")
 
-        pool.onPageSettled(pool.navigatorName(leaveHost), settled: true)
+        pool.onPageSettled(pool.navigatorName(inboxHost), settled: true)
 
         assertEventually("the next spare to start") { self.pool.state.warmHostId != nil }
     }
 
     func testBackWhileAPageIsLoadingBehindCancelsItLeavingThePageOnScreenAlone() {
         onHomeWithSpare()
-        tapAndLeaveLoading(leave)
+        tapAndLeaveLoading(inbox)
 
         XCTAssertTrue(pool.back())
         drainMainQueue()
@@ -73,15 +73,15 @@ final class PagePoolTogetherTests: PagePoolTestCase {
 
     func testASecondTapWhileAPageIsLoadingBehindWinsAndBackThenReturnsToThePageOnScreenBefore() throws {
         onHomeWithSpare()
-        tapAndLeaveLoading(leave)
+        tapAndLeaveLoading(inbox)
 
-        pool.navigate(roster)
-        let rosterHost = try XCTUnwrap(pool.state.loadingHostId)
-        pool.onLoaded(pool.navigatorName(rosterHost), url: roster.absoluteString)
+        pool.navigate(calendar)
+        let calendarHost = try XCTUnwrap(pool.state.loadingHostId)
+        pool.onLoaded(pool.navigatorName(calendarHost), url: calendar.absoluteString)
         drainMainQueue()
 
-        assertAtRest(onScreen: roster)
-        XCTAssertEqual(pool.state.stackEntries.map(\.url), [overview.absoluteString, roster.absoluteString], "Leave never came forward")
+        assertAtRest(onScreen: calendar)
+        XCTAssertEqual(pool.state.stackEntries.map(\.url), [overview.absoluteString, calendar.absoluteString], "Inbox never came forward")
 
         pool.back()
         drainMainQueue()
@@ -91,24 +91,24 @@ final class PagePoolTogetherTests: PagePoolTestCase {
 
     func testAMemoryWarningWhileAPageIsLoadingBehindLetsWhatItCanGoAndThePageStillComesForward() throws {
         onHomeWithSpare()
-        let leaveHost = try XCTUnwrap(tapAndLeaveLoading(leave))
+        let inboxHost = try XCTUnwrap(tapAndLeaveLoading(inbox))
 
         pool.onMemoryWarning()
-        pool.onLoaded(pool.navigatorName(leaveHost), url: leave.absoluteString)
+        pool.onLoaded(pool.navigatorName(inboxHost), url: inbox.absoluteString)
         drainMainQueue()
 
-        assertAtRest(onScreen: leave)
+        assertAtRest(onScreen: inbox)
         XCTAssertTrue(pool.state.isLive(PagePool.mainHostId), "Home, still behind, is kept")
     }
 
     func testSigningOutOnThePageLoadingBehindBringsItForwardAndLetsEveryOtherPageGo() throws {
         onHomeWithSpare()
-        let leaveHost = try XCTUnwrap(tapAndLeaveLoading(leave))
+        let inboxHost = try XCTUnwrap(tapAndLeaveLoading(inbox))
 
-        pool.onSessionChanged(from: pool.navigatorName(leaveHost))
+        pool.onSessionChanged(from: pool.navigatorName(inboxHost))
         drainMainQueue()
 
-        XCTAssertEqual(pool.state.currentHostId, leaveHost)
+        XCTAssertEqual(pool.state.currentHostId, inboxHost)
         XCTAssertNil(pool.state.loadingHostId)
         XCTAssertFalse(pool.state.canGoBack, "nothing from the old session to go back to")
         XCTAssertNil(pool.state.warmHostId)
@@ -118,10 +118,10 @@ final class PagePoolTogetherTests: PagePoolTestCase {
         onHomeWithSpare()
 
         pool.onPageLoaded(PagePool.mainNavigatorName, owner: "owner-a", keep: true, enabled: false)
-        deliver(["action": "navigate", "url": leave.absoluteString], from: PagePool.mainNavigatorName)
+        deliver(["action": "navigate", "url": inbox.absoluteString], from: PagePool.mainNavigatorName)
 
         XCTAssertFalse(pool.switchedOn)
         XCTAssertNil(pool.state.loadingHostId, "nothing loads for a pool that's off")
-        XCTAssertNil(pool.state.hiddenHostAt(leave.absoluteString))
+        XCTAssertNil(pool.state.hiddenHostAt(inbox.absoluteString))
     }
 }

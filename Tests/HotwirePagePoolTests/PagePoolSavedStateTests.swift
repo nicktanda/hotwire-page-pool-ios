@@ -3,7 +3,7 @@ import XCTest
 @testable import HotwirePagePool
 
 final class PagePoolSavedStateTests: SiteTestCase {
-    private let leave = "https://app.example.com/app/leave"
+    private let inbox = "https://app.example.com/app/inbox"
     private let signIn = "https://app.example.com/login/auth_from_access_token/secret-token"
 
     private func roundTrip(_ saved: PagePoolSavedState) -> PagePoolSavedState? {
@@ -14,10 +14,10 @@ final class PagePoolSavedStateTests: SiteTestCase {
         let day = DateComponents(year: 2026, month: 10, day: 20)
         let saved = PagePoolSavedState(
             currentHostId: 1,
-            currentURL: leave,
+            currentURL: inbox,
             mainURL: "https://app.example.com/app/overview",
-            stack: [StackEntry(url: "https://app.example.com/app/overview", hostId: 0), StackEntry(url: leave, hostId: 1)],
-            currentOpening: Opening(openedFor: leave, landedOn: leave, openedOn: day),
+            stack: [StackEntry(url: "https://app.example.com/app/overview", hostId: 0), StackEntry(url: inbox, hostId: 1)],
+            currentOpening: Opening(openedFor: inbox, landedOn: inbox, openedOn: day),
             mainOpening: nil
         )
 

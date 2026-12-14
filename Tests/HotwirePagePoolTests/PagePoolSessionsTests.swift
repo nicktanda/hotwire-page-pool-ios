@@ -17,7 +17,7 @@ final class PagePoolSessionsTests: PagePoolTestCase {
 
     func testTheSiteSwitchingThePoolOffLeavesOnlyThePageOnScreenWithNothingBehind() {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
 
         pool.onPageLoaded("page-0", owner: "owner-a", keep: true, enabled: false)
 
@@ -29,9 +29,9 @@ final class PagePoolSessionsTests: PagePoolTestCase {
 
     func testAHiddenPageWithoutTheSwitchMarkerGoesLeavingThePoolOn() {
         switchOn()
-        leaveInASlot()
-        pool.navigate(roster)
-        pool.onLoaded("page-1", url: roster.absoluteString)
+        inboxInASlot()
+        pool.navigate(calendar)
+        pool.onLoaded("page-1", url: calendar.absoluteString)
 
         pool.onPageLoaded("page-0", owner: "owner-a", keep: true, enabled: false)
 
@@ -41,7 +41,7 @@ final class PagePoolSessionsTests: PagePoolTestCase {
 
     func testThePageTheUserTappedSwitchingThePoolOffComesForwardAsTheOnePageLeft() {
         switchOn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         pool.onPageLoaded("page-0", owner: "owner-a", keep: true, enabled: false)
 
@@ -51,7 +51,7 @@ final class PagePoolSessionsTests: PagePoolTestCase {
     }
 
     func testWithThePoolSwitchedOffAPageCannotHandItAVisit() {
-        deliver(["action": "navigate", "url": leave.absoluteString], from: PagePool.mainNavigatorName)
+        deliver(["action": "navigate", "url": inbox.absoluteString], from: PagePool.mainNavigatorName)
 
         XCTAssertNil(pool.state.loadingHostId)
     }
@@ -60,8 +60,8 @@ final class PagePoolSessionsTests: PagePoolTestCase {
 
     func testAPageLoadingBehindAsSomeoneElseComesForwardAndDropsEveryOtherPage() {
         switchOn()
-        leaveInASlot()
-        pool.navigate(roster)
+        inboxInASlot()
+        pool.navigate(calendar)
 
         pool.onPageLoaded("page-1", owner: "owner-b", keep: true, enabled: true)
 
@@ -72,7 +72,7 @@ final class PagePoolSessionsTests: PagePoolTestCase {
 
     func testAPageDroppedWhenTheSessionChangesDoesNotBringBackItsTabs() {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
 
         pool.onSessionChanged(from: "page-0")
 
@@ -83,21 +83,21 @@ final class PagePoolSessionsTests: PagePoolTestCase {
 
     func testThePoolRecordsWhatItDecides() {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         pool.back()
 
         XCTAssertTrue(recorded.contains("switched on"))
-        XCTAssertTrue(recorded.contains("page loaded page=page-0 url=https://app.example.com/app/leave new=true warm=false"))
+        XCTAssertTrue(recorded.contains("page loaded page=page-0 url=https://app.example.com/app/inbox new=true warm=false"))
         XCTAssertTrue(recorded.contains { $0.hasPrefix("kept page shown page=main") })
     }
 
     func testAnAddressIsRecordedWithoutItsQueryOrFragmentWhichCanCarryAToken() {
         switchOn()
 
-        pool.navigate(URL(string: "https://app.example.com/app/leave?token=secret#top")!)
+        pool.navigate(URL(string: "https://app.example.com/app/inbox?token=secret#top")!)
 
         XCTAssertFalse(recorded.joined().contains("secret"))
-        XCTAssertTrue(recorded.contains { $0.contains("url=https://app.example.com/app/leave ") })
+        XCTAssertTrue(recorded.contains { $0.contains("url=https://app.example.com/app/inbox ") })
     }
 
     func testAnAddressThatSignsInIsRecordedWithoutItsTokenWhereverItComesUp() {

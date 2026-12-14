@@ -1,6 +1,6 @@
 import Foundation
 
-/// The pages the site says come next, such as the bottom bar's tabs. Each loads
+/// The pages the site says come next, such as the tab bar's tabs. Each loads
 /// once a session, so one that memory took back doesn't load again and again.
 /// One that failed, or whose web view a tap took before anyone saw it, may load again.
 final class PagePreloads {
@@ -36,7 +36,7 @@ final class PagePreloads {
         wanted.first { samePage($0, url) }
     }
 
-    /// Counts a page the site redirected elsewhere, as Roster is to today.
+    /// Counts a page the site redirected elsewhere, as a calendar page is to today's date.
     func lists(_ page: LivePage, today: DateComponents) -> Bool {
         wanted.contains { page.isAt($0, today: today) }
     }

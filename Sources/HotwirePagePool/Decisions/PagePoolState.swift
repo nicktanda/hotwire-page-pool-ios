@@ -25,7 +25,7 @@ final class PagePoolState {
     /// a ready spare it reuses a started web view instead.
     var growsThroughSpare = false
 
-    /// Pages kept longer, such as the bottom bar's tabs, make way only once no other page can.
+    /// Pages kept longer, such as the tab bar's tabs, make way only once no other page can.
     var keptLonger: (Int) -> Bool = { _ in false }
 
     /// Told the address a page nobody has seen was opened for when a tap takes its navigator, so it may load ahead again.

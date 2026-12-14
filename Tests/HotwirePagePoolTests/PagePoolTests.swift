@@ -8,7 +8,7 @@ final class PagePoolTests: PagePoolTestCase {
     // MARK: - Pages on screen
 
     func testANewPageLoadsBehindThePageOnScreenWhichStaysInFront() {
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         XCTAssertEqual(pool.state.loadingHostId, 1)
         XCTAssertEqual(containers.pages.count, 1)
@@ -17,7 +17,7 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testAPageLoadingBehindComesForwardOnceItHasLoaded() {
-        leaveInASlot()
+        inboxInASlot()
 
         XCTAssertEqual(pool.state.currentHostId, 1)
         XCTAssertNil(containers.loading)
@@ -26,7 +26,7 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testAPageThatIsNotLoadingStaysOutOfSightWhenItReportsALoad() {
-        leaveInASlot()
+        inboxInASlot()
 
         pool.onLoaded(PagePool.mainNavigatorName, url: overview.absoluteString)
 
@@ -34,7 +34,7 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testGoingBackShowsTheLivePageBehindAndAsksItToRefreshItself() {
-        leaveInASlot()
+        inboxInASlot()
 
         XCTAssertTrue(pool.back())
 
@@ -47,7 +47,7 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testEveryPageIsToldWhetherItIsOnScreen() {
-        leaveInASlot()
+        inboxInASlot()
 
         XCTAssertTrue(spy(1)?.evaluated.last?.contains(#""current":true"#) ?? false)
         XCTAssertTrue(spy(PagePool.mainHostId)?.evaluated.last?.contains(#""current":false"#) ?? false)
@@ -56,7 +56,7 @@ final class PagePoolTests: PagePoolTestCase {
     func testAPageThatNeverReportsInComesForwardAfterAWhile() {
         pool.loadTimeout = 0.05
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         assertEventually("the loading page to come forward") { self.pool.state.currentHostId == 1 }
     }
@@ -64,9 +64,9 @@ final class PagePoolTests: PagePoolTestCase {
     func testAPageLoadingIntoAWebViewThatHeldAnotherWaitsToDrawRatherThanShowTheOldPage() {
         pool = makePool(totalMemory: 2 * gigabyte)
         pool.loadTimeout = 0.05
-        leaveInASlot()
+        inboxInASlot()
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
         XCTAssertTrue(pool.state.loadReusesHost, "precondition: the pool is full, so main's web view is reused")
         drainMainQueue()
 
@@ -77,29 +77,29 @@ final class PagePoolTests: PagePoolTestCase {
     func testAStalledLoadIntoAReusedWebViewCanBeAskedForAgain() {
         pool = makePool(totalMemory: 2 * gigabyte)
         pool.loadTimeout = 0.05
-        leaveInASlot()
-        pool.navigate(roster)
+        inboxInASlot()
+        pool.navigate(calendar)
         let stalledToken = pool.state.loadToken
-        assertEventually("the load to stall") { !self.pool.loadBehind.isLoading(self.roster.absoluteString) }
+        assertEventually("the load to stall") { !self.pool.loadBehind.isLoading(self.calendar.absoluteString) }
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
 
         XCTAssertNotNil(pool.state.loadToken)
         XCTAssertNotEqual(pool.state.loadToken, stalledToken, "the load starts again")
     }
 
     func testGoingToThePageOnScreenAbandonsAPageLoadingBehind() {
-        leaveInASlot()
-        pool.navigate(roster)
+        inboxInASlot()
+        pool.navigate(calendar)
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         XCTAssertNil(pool.state.loadingHostId)
         XCTAssertEqual(pool.state.currentHostId, 1)
     }
 
     func testBackWhileAPageLoadsBehindAbandonsItAndStaysPut() {
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         pool.cancelLoad()
 
@@ -110,35 +110,35 @@ final class PagePoolTests: PagePoolTestCase {
 
     // MARK: - Reused pages
 
-    private func abandonLeaveForRoster(answeringVisit: Bool = true) {
+    private func abandonInboxForCalendar(answeringVisit: Bool = true) {
         pool = makePool(totalMemory: 2 * gigabyte)
-        pool.navigate(leave)
+        pool.navigate(inbox)
         spy(1)?.reply = answeringVisit
-        pool.navigate(roster)
+        pool.navigate(calendar)
     }
 
     func testANewTapWhileAPageLoadsReusesItsWebViewWithAVisitInThePage() {
-        abandonLeaveForRoster()
+        abandonInboxForCalendar()
 
         XCTAssertEqual(pool.state.loadingHostId, 1)
         XCTAssertTrue(spy(1)?.evaluated.contains { $0.contains("visitLocationWithOptionsAndRestorationIdentifier") } ?? false)
     }
 
     func testALoadInThePageThatFailsIsAskedForAgainNativelyThenShownIfThatFailsToo() {
-        abandonLeaveForRoster()
+        abandonInboxForCalendar()
 
-        pool.onLoadFailed("page-0", url: roster.absoluteString, inPage: true)
+        pool.onLoadFailed("page-0", url: calendar.absoluteString, inPage: true)
         XCTAssertEqual(pool.state.loadingHostId, 1, "the first failure asks Hotwire for the page instead")
 
-        pool.onLoadFailed("page-0", url: roster.absoluteString)
+        pool.onLoadFailed("page-0", url: calendar.absoluteString)
         XCTAssertEqual(pool.state.currentHostId, 1, "Hotwire's own failure shows its error")
     }
 
     func testALoadInThePageIsAskedForAgainOnlyOnceSoASecondFailureShows() {
-        abandonLeaveForRoster()
+        abandonInboxForCalendar()
 
-        pool.onLoadFailed("page-0", url: roster.absoluteString, inPage: true)
-        pool.onLoadFailed("page-0", url: roster.absoluteString, inPage: true)
+        pool.onLoadFailed("page-0", url: calendar.absoluteString, inPage: true)
+        pool.onLoadFailed("page-0", url: calendar.absoluteString, inPage: true)
 
         XCTAssertEqual(pool.state.currentHostId, 1)
     }
@@ -167,7 +167,7 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testAPageThePoolOpensHasItsScriptsBeforeItsFirstLoad() throws {
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         let webView = try XCTUnwrap(pool.navigator(for: 1)?.session.webView)
         let names = webView.configuration.userContentController.userScripts.map(\.source)
@@ -178,9 +178,9 @@ final class PagePoolTests: PagePoolTestCase {
 
     private func threePagesAsOwnerA() {
         pool.onPageLoaded(PagePool.mainNavigatorName, owner: "owner-a", keep: true, enabled: true)
-        leaveInASlot()
-        pool.navigate(roster)
-        pool.onLoaded("page-1", url: roster.absoluteString)
+        inboxInASlot()
+        pool.navigate(calendar)
+        pool.onLoaded("page-1", url: calendar.absoluteString)
     }
 
     func testAHiddenPageFirstToLoadAsSomeoneElseGoesAndThePageOnScreenThenChangesTheSession() {
@@ -197,7 +197,7 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testTheFirstPageToLoadSetsTheSessionWithoutDroppingAnything() {
-        leaveInASlot()
+        inboxInASlot()
 
         pool.onPageLoaded("page-0", owner: "owner-a", keep: true, enabled: true)
         pool.onPageLoaded(PagePool.mainNavigatorName, owner: "owner-a", keep: true, enabled: true)
@@ -221,7 +221,7 @@ final class PagePoolTests: PagePoolTestCase {
         threePagesAsOwnerA()
 
         deliver(["action": "dataChanged"], from: "page-1")
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         XCTAssertNotNil(pool.state.loadingHostId, "the kept page went, so it loads again")
         XCTAssertNotNil(pool.state.urlOf(PagePool.mainHostId), "pages the user is not going to stay kept")
@@ -230,7 +230,7 @@ final class PagePoolTests: PagePoolTestCase {
     func testANotificationOrLinkOpeningAKeptPageLoadsItFreshKeepingTheRest() {
         threePagesAsOwnerA()
 
-        pool.navigateFresh(leave)
+        pool.navigateFresh(inbox)
 
         XCTAssertNotNil(pool.state.loadingHostId, "the kept page went, so it loads again")
         XCTAssertNotNil(pool.state.urlOf(PagePool.mainHostId))
@@ -239,7 +239,7 @@ final class PagePoolTests: PagePoolTestCase {
     func testThePageOnScreenLandingWhereAKeptPageIsLetsTheOlderCopyGo() {
         threePagesAsOwnerA()
 
-        pool.onLoaded("page-1", url: leave.absoluteString)
+        pool.onLoaded("page-1", url: inbox.absoluteString)
 
         XCTAssertNil(pool.navigator(for: 1))
         XCTAssertEqual(pool.state.currentHostId, 2)
@@ -249,23 +249,23 @@ final class PagePoolTests: PagePoolTestCase {
         threePagesAsOwnerA()
         pool.navigate(URL(string: "https://app.example.com/app/settings")!)
 
-        pool.onLoaded("page-2", url: leave.absoluteString)
+        pool.onLoaded("page-2", url: inbox.absoluteString)
 
         XCTAssertEqual(pool.state.currentHostId, 3)
         XCTAssertNil(pool.navigator(for: 1))
     }
 
     func testAPageRestoredAfterTheAppWasClosedIsStillFoundByTheAddressItWasOpenedAt() {
-        pool.navigate(roster)
-        pool.onLoaded("page-0", url: "\(roster.absoluteString)/2026-10-14")
+        pool.navigate(calendar)
+        pool.onLoaded("page-0", url: "\(calendar.absoluteString)/2026-10-14")
         let activity = pool.restorationActivity()
         host = FakeHost()
         let restored = makePool()
 
         restored.restore(from: activity)
-        restored.navigate(leave)
-        restored.onLoaded("page-1", url: leave.absoluteString)
-        restored.navigate(roster)
+        restored.navigate(inbox)
+        restored.onLoaded("page-1", url: inbox.absoluteString)
+        restored.navigate(calendar)
 
         XCTAssertNil(restored.state.loadingHostId, "the restored page is just shown")
         XCTAssertEqual(restored.state.currentHostId, 1)
@@ -276,25 +276,25 @@ final class PagePoolTests: PagePoolTestCase {
         pool.onDataChanged("page-1")
 
         pool.back()
-        pool.navigate(roster)
+        pool.navigate(calendar)
 
         XCTAssertNil(pool.state.loadingHostId, "the kept page is just shown")
     }
 
     func testAVisitStillGoesAheadIfItsPageOnlyLeftTheScreenBecauseALoadCameForward() {
         switchOn()
-        pool.navigate(leave)
-        pool.onLoaded("page-0", url: leave.absoluteString)
+        pool.navigate(inbox)
+        pool.onLoaded("page-0", url: inbox.absoluteString)
 
-        deliver(["action": "navigate", "url": roster.absoluteString], from: PagePool.mainNavigatorName)
+        deliver(["action": "navigate", "url": calendar.absoluteString], from: PagePool.mainNavigatorName)
 
         XCTAssertEqual(pool.state.loadingHostId, 2)
     }
 
     func testCancellingALoadThatFinishedJustBeforeGoesBackToThePageTheUserWasOn() {
         switchOn()
-        pool.navigate(leave)
-        pool.onLoaded("page-0", url: leave.absoluteString)
+        pool.navigate(inbox)
+        pool.onLoaded("page-0", url: inbox.absoluteString)
 
         deliver(["action": "cancelLoad"], from: PagePool.mainNavigatorName)
 
@@ -304,9 +304,9 @@ final class PagePoolTests: PagePoolTestCase {
     func testOnlyTheVisitStraightAfterAChangeLoadsFresh() {
         threePagesAsOwnerA()
         pool.onDataChanged("page-1")
-        pool.navigate(roster)
+        pool.navigate(calendar)
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         XCTAssertNil(pool.state.loadingHostId, "the kept page is just shown")
         XCTAssertEqual(pool.state.currentHostId, 1)
@@ -316,7 +316,7 @@ final class PagePoolTests: PagePoolTestCase {
         threePagesAsOwnerA()
 
         pool.onDataChanged("page-0")
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         XCTAssertNil(pool.state.loadingHostId)
         XCTAssertEqual(pool.state.currentHostId, 1)
@@ -325,7 +325,7 @@ final class PagePoolTests: PagePoolTestCase {
     // MARK: - Pages not to be kept
 
     func testAPageNotToBeKeptIsDroppedOnceLeft() {
-        leaveInASlot()
+        inboxInASlot()
         pool.onPageLoaded("page-0", owner: "owner-a", keep: false, enabled: true)
 
         XCTAssertTrue(pool.back())
@@ -334,7 +334,7 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testAPageThatLaterSaysItMayBeKeptStaysOnceLeft() {
-        leaveInASlot()
+        inboxInASlot()
         pool.onPageLoaded("page-0", owner: "owner-a", keep: false, enabled: true)
         pool.onPageLoaded("page-0", owner: "owner-a", keep: true, enabled: true)
 
@@ -346,18 +346,18 @@ final class PagePoolTests: PagePoolTestCase {
     func testMainNotToBeKeptIsForgottenOnceLeftAsItIsNeverLetGo() {
         pool.onPageLoaded(PagePool.mainNavigatorName, owner: "owner-a", keep: false, enabled: true)
 
-        leaveInASlot()
+        inboxInASlot()
 
         XCTAssertNil(pool.state.urlOf(PagePool.mainHostId))
     }
 
     func testLeavingAPageNotToBeKeptOnAFullPoolLoadsTheNextPageInItsPlaceKeepingThePageBehind() {
         pool = makePool(totalMemory: 2 * gigabyte)
-        leaveInASlot()
+        inboxInASlot()
         pool.onPageLoaded("page-0", owner: "owner-a", keep: false, enabled: true)
         let mainBefore = pool.state.urlOf(PagePool.mainHostId)
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
 
         XCTAssertEqual(pool.state.currentHostId, 1)
         XCTAssertNil(pool.state.loadingHostId, "the next page loads in the page being left, not behind it")
@@ -379,7 +379,7 @@ final class PagePoolTests: PagePoolTestCase {
     func testAVisitThePoolStartsInAPageEndsItsRefresh() {
         pool.onRefreshingInPlace(PagePool.mainNavigatorName)
 
-        pool.visitInPlace(PagePool.mainHostId, leave.absoluteString)
+        pool.visitInPlace(PagePool.mainHostId, inbox.absoluteString)
 
         XCTAssertFalse(pool.takeFailedRefresh(PagePool.mainNavigatorName))
     }
@@ -393,7 +393,7 @@ final class PagePoolTests: PagePoolTestCase {
         pool.onTyping(PagePool.mainNavigatorName, typing: true)
         XCTAssertEqual(told(), before, "typing changes none of the answers")
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         XCTAssertEqual(told(), before + 1, "a load is now pending, told once")
     }
 
@@ -403,14 +403,14 @@ final class PagePoolTests: PagePoolTestCase {
         pool.onErrorShown(PagePool.mainNavigatorName)
         let evaluatedBefore = spy(PagePool.mainHostId)?.evaluated.count ?? 0
 
-        pool.visitInPlace(PagePool.mainHostId, leave.absoluteString)
+        pool.visitInPlace(PagePool.mainHostId, inbox.absoluteString)
 
         XCTAssertEqual(spy(PagePool.mainHostId)?.evaluated.count, evaluatedBefore, "a visit inside the page would leave the error on top")
         XCTAssertFalse(pool.showingError.contains(PagePool.mainHostId))
     }
 
     func testARebuiltWebViewGoesBackToThePageItHeldOnceItHasLoaded() {
-        leaveInASlot()
+        inboxInASlot()
         let rebuilt = SpyWebView(frame: .zero, configuration: WKWebViewConfiguration())
 
         // Hotwire 1.2.2 rebuilds a page's web view when the app comes back and
@@ -418,10 +418,10 @@ final class PagePoolTests: PagePoolTestCase {
         // `prepare`, which notes it as here. A test can't end a web view's
         // process, so it notes the new one directly.
         pool.noteSessionWebView(rebuilt, of: 1)
-        pool.onLoaded("page-0", url: roster.absoluteString)
+        pool.onLoaded("page-0", url: calendar.absoluteString)
 
-        XCTAssertTrue(spy(1)?.evaluated.contains { $0.isVisit(to: "leave") } ?? false, "it is sent back to the page it held")
-        XCTAssertEqual(pool.state.urlOf(1), leave.absoluteString)
+        XCTAssertTrue(spy(1)?.evaluated.contains { $0.isVisit(to: "inbox") } ?? false, "it is sent back to the page it held")
+        XCTAssertEqual(pool.state.urlOf(1), inbox.absoluteString)
     }
 
     func testAFailedRefreshInPlaceIsLeftAloneOnce() {
@@ -444,9 +444,9 @@ final class PagePoolTests: PagePoolTestCase {
     func testSigningOutFromAPageInASlotKeepsThatPageAndDropsTheRest() {
         let center = NotificationCenter()
         pool.observeSystem(center: center)
-        leaveInASlot()
-        pool.navigate(roster)
-        pool.onLoaded("page-1", url: roster.absoluteString)
+        inboxInASlot()
+        pool.navigate(calendar)
+        pool.onLoaded("page-1", url: calendar.absoluteString)
 
         center.post(name: .pagePoolSignedOut, object: spy(2))
 
@@ -461,7 +461,7 @@ final class PagePoolTests: PagePoolTestCase {
     func testSigningOutStartsMainAgainEvenAfterItsAddressWasForgottenSinceItStillShowsTheOldSession() {
         let center = NotificationCenter()
         pool.observeSystem(center: center)
-        leaveInASlot()
+        inboxInASlot()
         // As when main was left on a page marked skip: its address goes, but its web view still shows the page.
         pool.state.forget(PagePool.mainHostId)
 
@@ -472,9 +472,9 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testASignOutReportedByAPageOutOfSightThatIsNotLoadingChangesNothing() {
-        leaveInASlot()
-        pool.navigate(roster)
-        pool.onLoaded("page-1", url: roster.absoluteString)
+        inboxInASlot()
+        pool.navigate(calendar)
+        pool.onLoaded("page-1", url: calendar.absoluteString)
 
         pool.onSessionChanged(from: "page-0")
 
@@ -484,7 +484,7 @@ final class PagePoolTests: PagePoolTestCase {
     // MARK: - Visits to another origin
 
     func testAVisitToAnotherOriginLoadsFromScratchRatherThanThroughThePagesTurbo() throws {
-        let otherOrigin = URL(string: "https://other.example.com/app/leave")!
+        let otherOrigin = URL(string: "https://other.example.com/app/inbox")!
         let main = try XCTUnwrap(spy(PagePool.mainHostId))
         main.shownURL = overview
         let before = main.evaluated.count
@@ -498,16 +498,16 @@ final class PagePoolTests: PagePoolTestCase {
     func testThePageAReusedWebViewHeldIsStillToldApartUntilItsVisitToAnotherOriginHasBegun() throws {
         pool.state.capacity = 2
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         XCTAssertTrue(pool.back())
-        try XCTUnwrap(spy(1)).shownURL = leave
-        let otherOrigin = URL(string: "https://other.example.com/app/leave")!
+        try XCTUnwrap(spy(1)).shownURL = inbox
+        let otherOrigin = URL(string: "https://other.example.com/app/inbox")!
 
         pool.navigate(otherOrigin)
-        XCTAssertEqual(pool.state.loadingHostId, 1, "precondition: leave's web view is reused")
-        pool.onLoaded("page-0", url: leave.absoluteString)
+        XCTAssertEqual(pool.state.loadingHostId, 1, "precondition: inbox's web view is reused")
+        pool.onLoaded("page-0", url: inbox.absoluteString)
 
-        XCTAssertEqual(pool.state.currentHostId, PagePool.mainHostId, "leave's late report isn't the other origin's page landing")
+        XCTAssertEqual(pool.state.currentHostId, PagePool.mainHostId, "inbox's late report isn't the other origin's page landing")
         XCTAssertEqual(pool.state.loadingHostId, 1)
     }
 
@@ -515,31 +515,31 @@ final class PagePoolTests: PagePoolTestCase {
         let main = try XCTUnwrap(spy(PagePool.mainHostId))
         main.shownURL = overview
 
-        pool.visitInPlace(PagePool.mainHostId, leave.absoluteString)
+        pool.visitInPlace(PagePool.mainHostId, inbox.absoluteString)
 
-        XCTAssertTrue(main.evaluated.contains { $0.isVisit(to: "/app/leave") })
+        XCTAssertTrue(main.evaluated.contains { $0.isVisit(to: "/app/inbox") })
     }
 
     func testTheSameSiteIsTheSameSchemeHostAndPort() {
-        let leave = URL(string: "https://app.example.com/app/leave")!
-        XCTAssertTrue(sameSite(URL(string: "https://APP.example.com/app/overview"), leave))
-        XCTAssertFalse(sameSite(URL(string: "https://other.example.com/app/overview"), leave))
-        XCTAssertFalse(sameSite(URL(string: "https://app.example.com:8443/app/overview"), leave))
-        XCTAssertFalse(sameSite(URL(string: "http://app.example.com/app/overview"), leave))
-        XCTAssertTrue(sameSite(nil, leave), "a web view with no page yet leaves the page's script to answer")
-        XCTAssertTrue(sameSite(URL(string: "about:blank"), leave))
+        let inbox = URL(string: "https://app.example.com/app/inbox")!
+        XCTAssertTrue(sameSite(URL(string: "https://APP.example.com/app/overview"), inbox))
+        XCTAssertFalse(sameSite(URL(string: "https://other.example.com/app/overview"), inbox))
+        XCTAssertFalse(sameSite(URL(string: "https://app.example.com:8443/app/overview"), inbox))
+        XCTAssertFalse(sameSite(URL(string: "http://app.example.com/app/overview"), inbox))
+        XCTAssertTrue(sameSite(nil, inbox), "a web view with no page yet leaves the page's script to answer")
+        XCTAssertTrue(sameSite(URL(string: "about:blank"), inbox))
     }
 
     // MARK: - Pages out of sight
 
-    private func leaveHidden() {
+    private func inboxHidden() {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         XCTAssertTrue(pool.back())
     }
 
     func testOnlyThePageOnScreenMayLeaveTheAppForAnotherSite() throws {
-        leaveHidden()
+        inboxHidden()
 
         XCTAssertTrue(pool.mayLeaveTheApp(from: pool.main))
         XCTAssertFalse(pool.mayLeaveTheApp(from: try XCTUnwrap(pool.navigator(for: 1))), "a page kept out of sight")
@@ -547,26 +547,26 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testOnlyThePageOnScreenOrThePageLoadingBehindMaySignOutOrAskForLocation() throws {
-        leaveHidden()
+        inboxHidden()
         XCTAssertTrue(pool.isInUse(PagePool.mainNavigatorName))
         XCTAssertFalse(pool.isInUse("page-0"), "a page kept out of sight")
         XCTAssertFalse(pool.isInUse("page-9"), "a page the pool doesn't know, as it isn't on screen either")
         XCTAssertFalse(pool.isCurrent("page-9"))
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
         XCTAssertTrue(pool.isInUse(pool.navigatorName(try XCTUnwrap(pool.state.loadingHostId))), "the page loading behind")
     }
 
     func testAPageOutOfSightIsNotOnScreenForATap() {
-        leaveHidden()
+        inboxHidden()
 
         XCTAssertFalse(pool.isOnScreenForATap("page-0"))
         XCTAssertTrue(pool.isOnScreenForATap(PagePool.mainNavigatorName))
     }
 
     func testThePageLoadingBehindIsInUseButNotOnScreenForATap() throws {
-        leaveHidden()
-        pool.navigate(roster)
+        inboxHidden()
+        pool.navigate(calendar)
         let loading = pool.navigatorName(try XCTUnwrap(pool.state.loadingHostId))
 
         XCTAssertTrue(pool.isInUse(loading))
@@ -575,18 +575,18 @@ final class PagePoolTests: PagePoolTestCase {
 
     // MARK: - A tap on the page that has just left the screen
 
-    /// Main taps something just as roster, loading behind, comes forward.
-    private func rosterComesForward() throws -> Int {
-        pool.navigate(roster)
+    /// Main taps something just as calendar, loading behind, comes forward.
+    private func calendarComesForward() throws -> Int {
+        pool.navigate(calendar)
         let loading = try XCTUnwrap(pool.state.loadingHostId)
-        pool.onLoaded(pool.navigatorName(loading), url: roster.absoluteString)
-        XCTAssertEqual(pool.state.currentHostId, loading, "precondition: roster is on screen")
+        pool.onLoaded(pool.navigatorName(loading), url: calendar.absoluteString)
+        XCTAssertEqual(pool.state.currentHostId, loading, "precondition: calendar is on screen")
         return loading
     }
 
     func testATapArrivingJustAfterAPageLoadingBehindCameForwardStillCounts() throws {
         switchOn()
-        _ = try rosterComesForward()
+        _ = try calendarComesForward()
 
         XCTAssertTrue(pool.isOnScreenForATap(PagePool.mainNavigatorName))
         XCTAssertTrue(pool.mayLeaveTheApp(from: pool.main))
@@ -596,7 +596,7 @@ final class PagePoolTests: PagePoolTestCase {
         switchOn()
         var clock: TimeInterval = 100
         pool.now = { clock }
-        _ = try rosterComesForward()
+        _ = try calendarComesForward()
         clock += PagePoolRules.lateTapWindow + 0.1
 
         XCTAssertFalse(pool.isOnScreenForATap(PagePool.mainNavigatorName))
@@ -616,37 +616,37 @@ final class PagePoolTests: PagePoolTestCase {
         // The pages need a size for a picture to be taken of them.
         parent.view.subviews.first?.frame = window.bounds
         pool.loadTimeout = 0.2
-        leaveInASlot()
+        inboxInASlot()
         // The page on screen has been drawn, as it would have been long before in the app.
         drainMainQueue(for: 0.1)
         // Hotwire's error screen only goes with a native visit, which gives the page a new, empty screen.
         pool.onErrorShown("page-0")
 
-        pool.visitInPlace(1, roster.absoluteString)
+        pool.visitInPlace(1, calendar.absoluteString)
         XCTAssertTrue(containers.isHoldingPicture, "the page on screen is held while Hotwire loads it")
 
         assertEventually("the picture to go once the load's timeout passes") { !self.containers.isHoldingPicture }
     }
 
     func testSigningInLeavesOnlyMain() {
-        leaveInASlot()
+        inboxInASlot()
 
-        pool.signIn(at: roster)
+        pool.signIn(at: calendar)
 
         XCTAssertEqual(pool.state.currentHostId, PagePool.mainHostId)
         XCTAssertNil(pool.navigator(for: 1))
         XCTAssertTrue(containers.pages.isEmpty)
         XCTAssertEqual(host.resets, 1)
         XCTAssertFalse(pool.state.canGoBack)
-        XCTAssertEqual(screenURL(of: pool.main), roster, "main starts again at the address that signs in")
+        XCTAssertEqual(screenURL(of: pool.main), calendar, "main starts again at the address that signs in")
     }
 
     // MARK: - Memory
 
     func testAMemoryWarningDropsEveryHiddenPage() {
-        leaveInASlot()
-        pool.navigate(roster)
-        pool.onLoaded("page-1", url: roster.absoluteString)
+        inboxInASlot()
+        pool.navigate(calendar)
+        pool.onLoaded("page-1", url: calendar.absoluteString)
 
         pool.onMemoryWarning()
 
@@ -655,9 +655,9 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testGoingIntoTheBackgroundKeepsEveryHiddenPage() {
-        leaveInASlot()
-        pool.navigate(roster)
-        pool.onLoaded("page-1", url: roster.absoluteString)
+        inboxInASlot()
+        pool.navigate(calendar)
+        pool.onLoaded("page-1", url: calendar.absoluteString)
         pool.navigate(URL(string: "https://app.example.com/app/settings")!)
         pool.onLoaded("page-2", url: "https://app.example.com/app/settings")
 
@@ -668,11 +668,11 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testHiddenPagesStayAsTheUserMovesOn() {
-        leaveInASlot()
-        pool.navigate(roster)
-        pool.onLoaded("page-1", url: roster.absoluteString)
+        inboxInASlot()
+        pool.navigate(calendar)
+        pool.onLoaded("page-1", url: calendar.absoluteString)
 
-        pool.navigate(URL(string: "https://app.example.com/app/timesheets")!)
+        pool.navigate(URL(string: "https://app.example.com/app/hours")!)
 
         XCTAssertTrue(pool.state.isLive(1))
     }
@@ -680,9 +680,9 @@ final class PagePoolTests: PagePoolTestCase {
     // MARK: - Coming back after the app was closed
 
     func testThePageOnScreenAndTheWayBackComeBackAfterTheAppWasClosed() {
-        leaveInASlot()
-        pool.navigate(roster)
-        pool.onLoaded("page-1", url: roster.absoluteString)
+        inboxInASlot()
+        pool.navigate(calendar)
+        pool.onLoaded("page-1", url: calendar.absoluteString)
         let stack = pool.state.stackEntries.map(\.url)
         let activity = pool.restorationActivity()
 
@@ -691,7 +691,7 @@ final class PagePoolTests: PagePoolTestCase {
         restored.restore(from: activity)
 
         XCTAssertEqual(restored.state.stackEntries.map(\.url), stack)
-        XCTAssertEqual(restored.state.urlOf(restored.state.currentHostId), roster.absoluteString)
+        XCTAssertEqual(restored.state.urlOf(restored.state.currentHostId), calendar.absoluteString)
         XCTAssertNotEqual(restored.state.currentHostId, PagePool.mainHostId)
         XCTAssertTrue(restored.state.canGoBack)
     }
@@ -716,7 +716,7 @@ final class PagePoolTests: PagePoolTestCase {
 
     func testPagesBroughtBackByARestoreAreSavedAgainBeforeThePoolIsOn() {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         let activity = pool.restorationActivity()
 
         host = FakeHost()
@@ -729,13 +729,13 @@ final class PagePoolTests: PagePoolTestCase {
 
     func testMainBroughtBackByARestoreIsSavedAgainUntilAPageReportsIn() {
         switchOn()
-        pool.onPageLanded(PagePool.mainNavigatorName, leave)
+        pool.onPageLanded(PagePool.mainNavigatorName, inbox)
         let activity = pool.restorationActivity()
 
         host = FakeHost()
         let restored = makePool()
         restored.restore(from: activity)
-        restored.onPageLanded(PagePool.mainNavigatorName, leave)
+        restored.onPageLanded(PagePool.mainNavigatorName, inbox)
         XCTAssertNotNil(restored.activityToSave(), "closing again before a page reports in keeps main's page")
 
         restored.onPageLoaded(PagePool.mainNavigatorName, owner: "owner-a", keep: true, enabled: false)
@@ -755,7 +755,7 @@ final class PagePoolTests: PagePoolTestCase {
 
     func testAPageLeftOnScreenWhenThePoolWasSwitchedOffIsStillSaved() {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
 
         pool.onPageLoaded("page-0", owner: "owner-a", keep: true, enabled: false)
         XCTAssertFalse(pool.switchedOn, "precondition")
@@ -766,11 +766,11 @@ final class PagePoolTests: PagePoolTestCase {
 
     func testAPageRestoredWhileTheSiteHasThePoolOffIsntSavedAgainOnceAPageReportsIn() {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         let activity = pool.restorationActivity()
         let restored = makePool()
         restored.restore(from: activity)
-        XCTAssertNotEqual(restored.state.currentHostId, PagePool.mainHostId, "precondition: leave is back on screen")
+        XCTAssertNotEqual(restored.state.currentHostId, PagePool.mainHostId, "precondition: inbox is back on screen")
         XCTAssertNotNil(restored.activityToSave(), "kept until a page reports in")
 
         restored.onPageLoaded(restored.navigatorName(restored.state.currentHostId), owner: "owner-a", keep: true, enabled: false)
@@ -785,13 +785,13 @@ final class PagePoolTests: PagePoolTestCase {
     }
 
     func testRestoringSendsMainBackToItsOwnPage() {
-        pool.onPageLanded(PagePool.mainNavigatorName, leave)
+        pool.onPageLanded(PagePool.mainNavigatorName, inbox)
         let activity = pool.restorationActivity()
 
         let restored = makePool()
         restored.restore(from: activity)
 
-        XCTAssertEqual(screenURL(of: restored.main), leave)
+        XCTAssertEqual(screenURL(of: restored.main), inbox)
     }
 
     // MARK: - With the real container
@@ -813,10 +813,10 @@ final class PagePoolTests: PagePoolTestCase {
         let mainPage = try XCTUnwrap(pool.main.rootViewController.topViewController as? VisitableViewController)
         assertEventually("Hotwire to finish showing main's page") { self.pool.hasFinishedShowing(mainPage) }
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         assertEventually("the new page to have its screen") { self.pool.navigator(for: 1)?.rootViewController.topViewController is VisitableViewController }
         let slotPage = try XCTUnwrap(pool.navigator(for: 1)?.rootViewController.topViewController as? VisitableViewController)
-        pool.onLoaded("page-0", url: leave.absoluteString)
+        pool.onLoaded("page-0", url: inbox.absoluteString)
         XCTAssertEqual(mainPage.disappearReason, .tabDeselected, "Hotwire would otherwise restore it over its next load")
         assertEventually("Hotwire to finish showing the new page") { self.pool.hasFinishedShowing(slotPage) }
 
@@ -827,7 +827,7 @@ final class PagePoolTests: PagePoolTestCase {
 
     @MainActor
     func testMainHiddenByARestoreBeforeItAppearedIsFinishedByHotwireWhenTheUserGoesBack() throws {
-        leaveInASlot()
+        inboxInASlot()
         let activity = pool.restorationActivity()
         host = FakeHost()
         let restored = makePool()
@@ -874,20 +874,20 @@ final class PagePoolTests: PagePoolTestCase {
         var clock: TimeInterval = 100
         pool.now = { clock }
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         clock += 2
 
-        deliver(["action": "navigate", "url": roster.absoluteString], from: PagePool.mainNavigatorName)
+        deliver(["action": "navigate", "url": calendar.absoluteString], from: PagePool.mainNavigatorName)
         XCTAssertNil(pool.state.loadingHostId)
 
-        deliver(["action": "navigate", "url": roster.absoluteString], from: "page-0")
+        deliver(["action": "navigate", "url": calendar.absoluteString], from: "page-0")
         XCTAssertEqual(pool.state.loadingHostId, 2)
     }
 
     func testAPagesLoadReportBringsItForward() {
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
-        deliver(["action": "loaded", "url": leave.absoluteString], from: "page-0")
+        deliver(["action": "loaded", "url": inbox.absoluteString], from: "page-0")
 
         XCTAssertEqual(pool.state.currentHostId, 1)
     }
@@ -896,14 +896,14 @@ final class PagePoolTests: PagePoolTestCase {
 
     /// Breaks the pool's records, as a bug would: the back stack no longer ends at the page on screen.
     private func breakTheRecords() {
-        pool.state.restore(livePages: [], entries: [StackEntry(url: roster.absoluteString, hostId: 5)], currentHostId: pool.state.currentHostId)
+        pool.state.restore(livePages: [], entries: [StackEntry(url: calendar.absoluteString, hostId: 5)], currentHostId: pool.state.currentHostId)
     }
 
     func testWhenThePoolsRecordsDisagreeItSwitchesItselfOffLeavingOnlyThePageOnScreen() {
         var faults: [String] = []
         PagePoolEvents.problems = { kind, line in if kind == .fault { faults.append(line) } }
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         XCTAssertTrue(pool.back())
         XCTAssertTrue(pool.state.isLive(1))
 
@@ -921,10 +921,10 @@ final class PagePoolTests: PagePoolTestCase {
     func testAFaultInTheRecordOfThePageOnScreenStartsMainAgainAtThatPage() throws {
         PagePoolEvents.problems = { _, _ in }
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         XCTAssertTrue(pool.back())
 
-        // Leave's record goes while its web view stays, then leave is put back on screen.
+        // Inbox's record goes while its web view stays, then inbox is put back on screen.
         pool.state.drop(1)
         pool.state.onShown(1, at: 0)
         XCTAssertNotNil(pool.navigator(for: 1), "precondition: the page on screen is one the pool has no record of")
@@ -933,7 +933,7 @@ final class PagePoolTests: PagePoolTestCase {
         XCTAssertFalse(pool.switchedOn)
         XCTAssertEqual(pool.state.currentHostId, PagePool.mainHostId)
         XCTAssertNil(pool.navigator(for: 1))
-        XCTAssertEqual(screenURL(of: pool.main), leave, "main shows the page that was on screen")
+        XCTAssertEqual(screenURL(of: pool.main), inbox, "main shows the page that was on screen")
         XCTAssertTrue(containers.current === pool.main.rootViewController, "the screen isn't left empty")
     }
 
@@ -957,7 +957,7 @@ final class PagePoolTests: PagePoolTestCase {
         pool.onTyping(PagePool.mainNavigatorName, typing: false)
 
         switchOn()
-        deliver(["action": "navigate", "url": leave.absoluteString], from: PagePool.mainNavigatorName)
+        deliver(["action": "navigate", "url": inbox.absoluteString], from: PagePool.mainNavigatorName)
         deliver(["action": "back"], from: PagePool.mainNavigatorName)
 
         XCTAssertFalse(pool.switchedOn, "a page reporting the pool on doesn't switch it back on")

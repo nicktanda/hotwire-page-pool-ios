@@ -34,14 +34,14 @@ final class PageScriptsTests: SiteTestCase {
     // MARK: - Visiting in place
 
     func testAVisitOnScreenLeavesTheSitesViewTransitionAlone() {
-        XCTAssertTrue(value(PageScripts.visitInPlace("/app/leave")).toBool())
+        XCTAssertTrue(value(PageScripts.visitInPlace("/app/inbox")).toBool())
 
         XCTAssertEqual(skipped, 0)
         XCTAssertEqual(value("visited.length").toInt32(), 1)
     }
 
     func testAVisitOutOfSightAsksThePageToSkipItsViewTransition() {
-        XCTAssertTrue(value(PageScripts.visitInPlace("/app/leave", outOfSight: true)).toBool())
+        XCTAssertTrue(value(PageScripts.visitInPlace("/app/inbox", outOfSight: true)).toBool())
 
         XCTAssertEqual(skipped, 1)
         XCTAssertEqual(value("visited.length").toInt32(), 1)
@@ -50,14 +50,14 @@ final class PageScriptsTests: SiteTestCase {
     func testAPageWithoutThePoolsScriptIsStillVisitedOutOfSight() {
         value("delete window.__pagePoolSkipViewTransitions")
 
-        XCTAssertTrue(value(PageScripts.visitInPlace("/app/leave", outOfSight: true)).toBool())
+        XCTAssertTrue(value(PageScripts.visitInPlace("/app/inbox", outOfSight: true)).toBool())
         XCTAssertEqual(value("visited.length").toInt32(), 1)
     }
 
     func testAPageWithoutTurboReadyIsntVisited() {
         value("turboNative = undefined")
 
-        XCTAssertFalse(value(PageScripts.visitInPlace("/app/leave", outOfSight: true)).toBool())
+        XCTAssertFalse(value(PageScripts.visitInPlace("/app/inbox", outOfSight: true)).toBool())
         XCTAssertEqual(skipped, 0)
     }
 
@@ -74,7 +74,7 @@ final class PageScriptsTests: SiteTestCase {
     }
 
     func testAVisitUnderWayHasntSettled() {
-        visitStarted(to: "https://app.example.com/app/leave")
+        visitStarted(to: "https://app.example.com/app/inbox")
 
         XCTAssertFalse(value(PageScripts.visitSettled).toBool())
     }
@@ -87,7 +87,7 @@ final class PageScriptsTests: SiteTestCase {
     }
 
     func testAVisitShowingACachedCopyOfAnotherPageHasntSettled() {
-        visitStarted(to: "https://app.example.com/app/leave")
+        visitStarted(to: "https://app.example.com/app/inbox")
         value("document.documentElement.attributes['data-turbo-preview'] = ''")
 
         XCTAssertFalse(value(PageScripts.visitSettled).toBool())

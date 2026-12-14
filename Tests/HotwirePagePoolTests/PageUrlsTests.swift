@@ -3,33 +3,33 @@ import XCTest
 @testable import HotwirePagePool
 
 final class PageUrlsTests: SiteTestCase {
-    private let roster = "https://app.example.com/app/schedules/me"
+    private let calendar = "https://app.example.com/app/schedules/me"
 
     func testAnAddressWithATrailingSlashIsTheSamePage() {
-        XCTAssertTrue(samePage(roster, roster + "/"))
+        XCTAssertTrue(samePage(calendar, calendar + "/"))
     }
 
     func testTheSameQueryInAnotherOrderIsTheSamePage() {
-        XCTAssertTrue(samePage(roster + "?week=2&team=5", roster + "?team=5&week=2"))
+        XCTAssertTrue(samePage(calendar + "?week=2&team=5", calendar + "?team=5&week=2"))
     }
 
     func testTheLanguageAndTimeFormatTheAppAddsDoNotMakeADifferentPage() {
-        XCTAssertTrue(samePage(roster, roster + "?locale=en&time_format=24"))
+        XCTAssertTrue(samePage(calendar, calendar + "?locale=en&time_format=24"))
     }
 
     func testAnotherQueryPathOrSiteIsADifferentPage() {
-        XCTAssertFalse(samePage(roster + "?week=2", roster + "?week=3"))
-        XCTAssertFalse(samePage(roster, "https://app.example.com/app/leave"))
-        XCTAssertFalse(samePage(roster, "https://other.example.com/app/schedules/me"))
+        XCTAssertFalse(samePage(calendar + "?week=2", calendar + "?week=3"))
+        XCTAssertFalse(samePage(calendar, "https://app.example.com/app/inbox"))
+        XCTAssertFalse(samePage(calendar, "https://other.example.com/app/schedules/me"))
     }
 
     func testAMissingAddressIsNeverTheSamePage() {
-        XCTAssertFalse(samePage(nil, roster))
+        XCTAssertFalse(samePage(nil, calendar))
         XCTAssertFalse(samePage(nil, nil))
     }
 
     func testOnlyTheAppsOwnOriginIsTheApps() {
-        XCTAssertTrue(isAppUrl(roster))
+        XCTAssertTrue(isAppUrl(calendar))
         XCTAssertFalse(isAppUrl("https://other.example.com/app/overview"), "another origin")
         XCTAssertFalse(isAppUrl("https://app.example.com:8443/app/overview"), "another port")
         XCTAssertFalse(isAppUrl("http://app.example.com/app/overview"), "not over https")
@@ -40,7 +40,7 @@ final class PageUrlsTests: SiteTestCase {
     func testTheAddressesThatSignTheUserInAreKnown() {
         XCTAssertTrue(isSignInAddress("https://app.example.com/login/auth_from_access_token/secret-token"))
         XCTAssertTrue(isSignInAddress("https://app.example.com/login/auth_from_dynamic_magic_link/magic-token"))
-        XCTAssertFalse(isSignInAddress(roster))
+        XCTAssertFalse(isSignInAddress(calendar))
         XCTAssertFalse(isSignInAddress("https://app.example.com/app/login"), "the page that asks for an email carries no token")
     }
 
@@ -53,7 +53,7 @@ final class PageUrlsTests: SiteTestCase {
     func testOnlyTheParametersTheSiteNamedAreIgnored() {
         PagePoolSettings.read(#"{"ignoredQueryParams":["locale"]}"#)
 
-        XCTAssertTrue(samePage(roster, roster + "?locale=en"))
-        XCTAssertFalse(samePage(roster, roster + "?time_format=24"))
+        XCTAssertTrue(samePage(calendar, calendar + "?locale=en"))
+        XCTAssertFalse(samePage(calendar, calendar + "?time_format=24"))
     }
 }

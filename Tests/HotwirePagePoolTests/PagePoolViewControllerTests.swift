@@ -127,10 +127,10 @@ final class PagePoolViewControllerTests: SiteTestCase {
         pool.frames = ImmediateFrames()
         pool.options = PagePoolOptions(waitsForSettledPage: false, keepsSpare: false)
 
-        pool.navigate(URL(string: "https://app.example.com/app/leave")!)
+        pool.navigate(URL(string: "https://app.example.com/app/inbox")!)
         let loadingHostId = try XCTUnwrap(pool.state.loadingHostId)
         let loading = try XCTUnwrap(pool.navigator(for: loadingHostId))
-        pool.onLoaded(pool.navigatorName(loadingHostId), url: "https://app.example.com/app/leave")
+        pool.onLoaded(pool.navigatorName(loadingHostId), url: "https://app.example.com/app/inbox")
 
         XCTAssertTrue(container.children.contains(loading.rootViewController))
         XCTAssertTrue(container.childForStatusBarStyle === loading.rootViewController)

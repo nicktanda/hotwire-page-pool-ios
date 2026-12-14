@@ -11,8 +11,8 @@ const BRIDGE = read("../../Sources/HotwirePagePool/Resources/page-pool-bridge.js
 const POOL = read("../../Sources/HotwirePagePool/Resources/page-pool.js")
 const POOL_NAVIGATION = read("../../Sources/HotwirePagePool/Resources/page-pool-navigation.js")
 const ORIGIN = "https://app.example.com"
-const LEAVE = `${ORIGIN}/app/leave`
-const ROSTER = `${ORIGIN}/app/schedules/me`
+const INBOX = `${ORIGIN}/app/inbox`
+const CALENDAR = `${ORIGIN}/app/schedules/me`
 const ON_SCREEN = { current: true, pendingLoad: false, switchedOn: true, canGoBack: false, justLeftFor: 0, scope: "/app/" }
 
 function page({ metas = { "session-owner": "owner-a", "page-pool-enabled": "true" }, scripts = [BRIDGE, POOL, POOL_NAVIGATION], appOrigin = ORIGIN } = {}) {
@@ -33,7 +33,7 @@ function page({ metas = { "session-owner": "owner-a", "page-pool-enabled": "true
     window,
     document,
     URL,
-    location: new URL(LEAVE),
+    location: new URL(INBOX),
     navigator: { onLine: true },
     history: { back: () => browserBack.push(true) },
     localStorage: { getItem: () => null, setItem: () => {} },
@@ -72,7 +72,7 @@ test("a new document asks the app for its answers as soon as it starts", () => {
 test("nothing is asked of the app before it has said anything about this page", () => {
   const app = bridgeOnly()
 
-  assert.equal(app.pool.navigate(ROSTER), false)
+  assert.equal(app.pool.navigate(CALENDAR), false)
   assert.equal(app.pool.back(), false)
   assert.equal(app.pool.cancelLoad(), false)
   assert.deepEqual(app.afterStart(), [])
@@ -82,23 +82,23 @@ test("the page on screen hands the app its visit", () => {
   const app = bridgeOnly()
   app.state({})
 
-  assert.equal(app.pool.navigate(ROSTER), true)
-  assert.deepEqual(app.sent("navigate"), [{ action: "navigate", url: ROSTER }])
+  assert.equal(app.pool.navigate(CALENDAR), true)
+  assert.deepEqual(app.sent("navigate"), [{ action: "navigate", url: CALENDAR }])
 })
 
 test("a visit to anywhere but the app's own origin stays in the page", () => {
   const app = bridgeOnly()
   app.state({})
 
-  assert.equal(app.pool.navigate("https://evil.example.com/app/leave"), false)
-  assert.equal(app.pool.navigate("http://app.example.com/app/leave"), false)
-  assert.equal(app.pool.navigate("https://app.example.com:8443/app/leave"), false)
-  assert.equal(app.pool.navigate("https://app.example.com.example.com/app/leave"), false)
-  assert.equal(app.pool.navigate("https://other.example.com/app/leave"), false)
-  assert.equal(app.pool.navigate("https://APP.example.com:443/app/leave"), true)
+  assert.equal(app.pool.navigate("https://evil.example.com/app/inbox"), false)
+  assert.equal(app.pool.navigate("http://app.example.com/app/inbox"), false)
+  assert.equal(app.pool.navigate("https://app.example.com:8443/app/inbox"), false)
+  assert.equal(app.pool.navigate("https://app.example.com.example.com/app/inbox"), false)
+  assert.equal(app.pool.navigate("https://other.example.com/app/inbox"), false)
+  assert.equal(app.pool.navigate("https://APP.example.com:443/app/inbox"), true)
   assert.equal(app.pool.navigate("/app/overview"), true)
   assert.deepEqual(app.sent("navigate"), [
-    { action: "navigate", url: "https://APP.example.com:443/app/leave" },
+    { action: "navigate", url: "https://APP.example.com:443/app/inbox" },
     { action: "navigate", url: "/app/overview" },
   ])
 })
@@ -107,8 +107,8 @@ test("an app that has trusted no origin is handed no visit", () => {
   const app = bridgeOnly({ appOrigin: null })
   app.state({})
 
-  assert.equal(app.pool.navigate(ROSTER), false)
-  assert.equal(app.pool.pageInvalidated(ROSTER), false)
+  assert.equal(app.pool.navigate(CALENDAR), false)
+  assert.equal(app.pool.pageInvalidated(CALENDAR), false)
   assert.deepEqual(app.afterStart(), [])
 })
 
@@ -116,9 +116,9 @@ test("an app on a port of its own is handed visits on that port only", () => {
   const app = bridgeOnly({ appOrigin: "http://localhost:3000" })
   app.state({})
 
-  assert.equal(app.pool.navigate("http://localhost:3000/app/leave"), true)
-  assert.equal(app.pool.navigate("http://localhost/app/leave"), false)
-  assert.equal(app.pool.navigate("http://localhost:3001/app/leave"), false)
+  assert.equal(app.pool.navigate("http://localhost:3000/app/inbox"), true)
+  assert.equal(app.pool.navigate("http://localhost/app/inbox"), false)
+  assert.equal(app.pool.navigate("http://localhost:3001/app/inbox"), false)
 })
 
 test("a page that just left the screen for a page loading behind still hands the app a tap made on it, for a moment", () => {
@@ -128,10 +128,10 @@ test("a page that just left the screen for a page loading behind still hands the
   app.window.Date = { now: () => now }
   app.state({ current: false, justLeftFor: 1000 })
 
-  assert.equal(app.pool.navigate(ROSTER), true)
+  assert.equal(app.pool.navigate(CALENDAR), true)
   assert.equal(app.pool.back(), true)
   now += 1001
-  assert.equal(app.pool.navigate(ROSTER), false)
+  assert.equal(app.pool.navigate(CALENDAR), false)
   assert.equal(app.pool.back(), false)
   assert.equal(app.sent("navigate").length, 1)
 })
@@ -140,7 +140,7 @@ test("a page out of sight cannot hand the app a visit", () => {
   const app = bridgeOnly()
   app.state({ current: false })
 
-  assert.equal(app.pool.navigate(ROSTER), false)
+  assert.equal(app.pool.navigate(CALENDAR), false)
   assert.deepEqual(app.sent("navigate"), [])
 })
 
@@ -148,7 +148,7 @@ test("with the pool switched off, visits and back stay in the page, whatever the
   const app = bridgeOnly()
   app.state({ switchedOn: false, pendingLoad: true })
 
-  assert.equal(app.pool.navigate(ROSTER), false)
+  assert.equal(app.pool.navigate(CALENDAR), false)
   assert.equal(app.pool.back(), false)
   assert.equal(app.pool.cancelLoad(), false)
   assert.deepEqual(app.afterStart(), [])
@@ -201,7 +201,7 @@ test("what the page says about itself reaches the app as messages", () => {
   app.pool.refreshEnded()
   app.pool.dataChanged()
   app.pool.reloadPage()
-  app.pool.visitFailed(`${LEAVE}/missing`)
+  app.pool.visitFailed(`${INBOX}/missing`)
 
   assert.deepEqual(app.afterStart(), [
     { action: "pageLoaded", owner: "owner-a", keep: false, enabled: true },
@@ -210,7 +210,7 @@ test("what the page says about itself reaches the app as messages", () => {
     { action: "refreshEnded" },
     { action: "dataChanged" },
     { action: "reloadPage" },
-    { action: "failed", url: `${LEAVE}/missing` },
+    { action: "failed", url: `${INBOX}/missing` },
   ])
 })
 
@@ -237,7 +237,7 @@ test("each load tells the app where the page landed before what the page says ab
   app.fire("turbo:load", {})
 
   assert.deepEqual(app.actions(), ["loaded", "pageLoaded", "preload"])
-  assert.deepEqual(app.sent("loaded"), [{ action: "loaded", url: LEAVE }])
+  assert.deepEqual(app.sent("loaded"), [{ action: "loaded", url: INBOX }])
 })
 
 test("an app page without the session markers tells the app the pool is off once Turbo has loaded it", () => {
@@ -330,10 +330,10 @@ test("the site's back arrow is told whether back has a page to go to", () => {
 })
 
 test("a step taken within the page counts as somewhere for the back arrow to go", () => {
-  const app = page({ metas: { "session-owner": "owner-a", "page-pool-enabled": "true", "page-pool-scope": "/app/leave" } })
+  const app = page({ metas: { "session-owner": "owner-a", "page-pool-enabled": "true", "page-pool-scope": "/app/inbox" } })
   app.state({ canGoBack: false })
 
-  app.fire("turbo:visit", { url: `${LEAVE}/2026-12-08`, action: "advance" })
+  app.fire("turbo:visit", { url: `${INBOX}/2026-12-08`, action: "advance" })
 
   assert.equal(app.window.__pagePoolCanGoBack(), true)
 })
@@ -378,22 +378,22 @@ test("with the site's pool marker off, the back arrow is left to the page's own 
 // ------------------------------------------------------------ pages to load while quiet
 
 test("the page's list of pages to load while the app is quiet is passed on, for the app to check", () => {
-  const app = page({ metas: { "session-owner": "owner-a", "page-pool-enabled": "true", "page-pool-preload": "/app/overview /app/leave" } })
+  const app = page({ metas: { "session-owner": "owner-a", "page-pool-enabled": "true", "page-pool-preload": "/app/overview /app/inbox" } })
 
-  assert.deepEqual(app.sent("preload"), [{ action: "preload", paths: "/app/overview /app/leave" }])
+  assert.deepEqual(app.sent("preload"), [{ action: "preload", paths: "/app/overview /app/inbox" }])
 })
 
 
 test("the app takes Turbo's full reload from any of the app's pages while the pool is on", () => {
   const app = page()
   app.state({ current: false, switchedOn: false })
-  assert.equal(app.pool.pageInvalidated(ROSTER), false, "with the pool off, Hotwire reloads it")
+  assert.equal(app.pool.pageInvalidated(CALENDAR), false, "with the pool off, Hotwire reloads it")
 
   app.state({ current: false })
-  assert.equal(app.pool.pageInvalidated("https://evil.example.com/app/leave"), false, "nor for another site's page")
-  assert.equal(app.pool.pageInvalidated(ROSTER), true)
+  assert.equal(app.pool.pageInvalidated("https://evil.example.com/app/inbox"), false, "nor for another site's page")
+  assert.equal(app.pool.pageInvalidated(CALENDAR), true)
 
-  assert.deepEqual(app.sent("pageInvalidated"), [{ action: "pageInvalidated", url: ROSTER }])
+  assert.deepEqual(app.sent("pageInvalidated"), [{ action: "pageInvalidated", url: CALENDAR }])
 })
 
 test("a page the app took Turbo's reload from doesn't report the old page landing", () => {

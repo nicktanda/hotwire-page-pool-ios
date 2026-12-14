@@ -23,7 +23,7 @@ function page() {
     window,
     document,
     URL,
-    location: new URL("https://app.example.com/app/leave"),
+    location: new URL("https://app.example.com/app/inbox"),
     navigator: { onLine: true },
     history: { back: () => {} },
     localStorage: { getItem: () => null, setItem: () => {} },

@@ -61,7 +61,7 @@ final class PagePoolNavigatorTests: SiteTestCase {
     private var previousPrefix: String?
 
     private let page = URL(string: "https://app.example.com/app/overview")!
-    private let nextPage = URL(string: "https://app.example.com/app/leave")!
+    private let nextPage = URL(string: "https://app.example.com/app/inbox")!
     private let reports = "https://other.example.com/admin/reports"
 
     override func setUp() {
@@ -167,7 +167,7 @@ final class PagePoolNavigatorTests: SiteTestCase {
 
     func testAProposalOnTheAppsOriginIsAccepted() {
         [
-            "https://app.example.com/app/rosters",
+            "https://app.example.com/app/calendars",
             "https://app.example.com/admin/reports"
         ].forEach {
             XCTAssertEqual(delegate.handle(proposal: proposal($0), from: pool.main), .accept, "\($0) should stay in the web view")
@@ -178,13 +178,13 @@ final class PagePoolNavigatorTests: SiteTestCase {
     func testAProposalOnAnotherOriginLeavesTheApp() {
         [
             reports,
-            "http://app.example.com/app/rosters",
-            "https://app.example.com:8443/app/rosters"
+            "http://app.example.com/app/calendars",
+            "https://app.example.com:8443/app/calendars"
         ].forEach {
             XCTAssertEqual(delegate.handle(proposal: proposal($0), from: pool.main), .reject, "\($0) should be handed to the system")
         }
 
-        XCTAssertEqual(opened.map(\.absoluteString), [reports, "http://app.example.com/app/rosters", "https://app.example.com:8443/app/rosters"])
+        XCTAssertEqual(opened.map(\.absoluteString), [reports, "http://app.example.com/app/calendars", "https://app.example.com:8443/app/calendars"])
     }
 
     func testAProposalTheAppDoesNotHandleLeavesTheApp() {
@@ -199,31 +199,31 @@ final class PagePoolNavigatorTests: SiteTestCase {
         navigator.delegate = appsDelegate
         appsDelegate.answer = .reject
 
-        XCTAssertEqual(delegate.handle(proposal: proposal("https://app.example.com/app/rosters"), from: pool.main), .reject)
+        XCTAssertEqual(delegate.handle(proposal: proposal("https://app.example.com/app/calendars"), from: pool.main), .reject)
         XCTAssertEqual(delegate.handle(proposal: proposal(reports), from: pool.main), .reject)
 
-        XCTAssertEqual(appsDelegate.proposed, [URL(string: "https://app.example.com/app/rosters")!])
+        XCTAssertEqual(appsDelegate.proposed, [URL(string: "https://app.example.com/app/calendars")!])
         XCTAssertEqual(opened, [URL(string: reports)!])
     }
 
     // MARK: - Leaving the app from a page out of sight
 
-    /// Leave loads behind main and comes forward at `tappedAt`, so main is kept out of sight.
-    private func leaveComesForward(at tappedAt: TimeInterval) throws -> Navigator {
+    /// Inbox loads behind main and comes forward at `tappedAt`, so main is kept out of sight.
+    private func inboxComesForward(at tappedAt: TimeInterval) throws -> Navigator {
         pool.frames = ImmediateFrames()
-        // Without a spare, leave loads in a web view of its own and comes forward as soon as it has loaded.
+        // Without a spare, inbox loads in a web view of its own and comes forward as soon as it has loaded.
         pool.options.keepsSpare = false
         pool.now = { tappedAt }
         pool.onPageLoaded(PagePool.mainNavigatorName, owner: "owner-a", keep: true, enabled: true)
         pool.navigate(nextPage)
         let loading = try XCTUnwrap(pool.state.loadingHostId)
         pool.onLoaded(pool.navigatorName(loading), url: nextPage.absoluteString)
-        XCTAssertEqual(pool.state.currentHostId, loading, "precondition: leave is on screen")
+        XCTAssertEqual(pool.state.currentHostId, loading, "precondition: inbox is on screen")
         return try XCTUnwrap(pool.navigator(for: loading))
     }
 
     func testOnlyThePageOnScreenCanLeaveTheAppForAnotherOrigin() throws {
-        let onScreen = try leaveComesForward(at: 100)
+        let onScreen = try inboxComesForward(at: 100)
         pool.now = { 100 + PagePoolRules.lateTapWindow + 0.1 }
 
         XCTAssertEqual(delegate.handle(proposal: proposal(reports), from: pool.main), .reject)
@@ -234,7 +234,7 @@ final class PagePoolNavigatorTests: SiteTestCase {
     }
 
     func testALinkTappedJustBeforeItsPageMadeWayForAPageLoadingBehindStillLeavesTheApp() throws {
-        _ = try leaveComesForward(at: 100)
+        _ = try inboxComesForward(at: 100)
         pool.now = { 100 + PagePoolRules.lateTapWindow }
 
         XCTAssertEqual(delegate.handle(proposal: proposal(reports), from: pool.main), .reject)
@@ -279,7 +279,7 @@ final class PagePoolNavigatorTests: SiteTestCase {
         XCTAssertFalse(pool.switchedOn)
         let onScreen = pool.currentNavigator.rootViewController.viewControllers.count
 
-        navigator.route(URL(string: "https://app.example.com/app/timesheets")!)
+        navigator.route(URL(string: "https://app.example.com/app/hours")!)
 
         XCTAssertGreaterThan(pool.currentNavigator.rootViewController.viewControllers.count, onScreen)
         XCTAssertTrue(pool.main.rootViewController.viewControllers.isEmpty)
@@ -375,8 +375,8 @@ final class PagePoolNavigatorTests: SiteTestCase {
 
         _ = PagePoolNavigator(rootURL: URL(string: "https://portal.example.org/home")!)
 
-        XCTAssertTrue(isAppUrl("https://portal.example.org/leave"))
-        XCTAssertFalse(isAppUrl("https://app.example.com/app/leave"))
+        XCTAssertTrue(isAppUrl("https://portal.example.org/inbox"))
+        XCTAssertFalse(isAppUrl("https://app.example.com/app/inbox"))
     }
 
     // MARK: - Setting up pages

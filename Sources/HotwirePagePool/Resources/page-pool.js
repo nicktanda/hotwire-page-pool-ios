@@ -129,7 +129,7 @@
         return control.matches('input') && TEXT_ENTRY_TYPES.indexOf(String(control.type || '').toLowerCase()) !== -1;
     }
 
-    // On a page that missed live updates, only a changed field that still holds something counts, as a chat's
+    // On a page that missed live updates, only a changed field that still holds something counts, as a messaging page's
     // message box keeps focus after sending, which would otherwise stop the page ever catching up.
     function inUse(control) {
         if (!countsAsUserValue(control)) return false;
@@ -211,7 +211,7 @@
     // that is out of date refreshes itself, unless the user is busy on it or
     // the device is offline. A page loaded ahead, shown for the first time,
     // always refreshes once its frames have loaded. "page-pool:shown" lets the
-    // site start what it held back while out of sight, such as Intercom.
+    // site start what it held back while out of sight, such as a chat widget.
     window.__pagePoolShown = function(firstShow) {
         window.__pagePoolLoadingAhead = false;
         leaving = false;
@@ -432,7 +432,7 @@
     });
 
     // Requests made while the app loads this page ahead say so, so the site
-    // keeps notices and Intercom for the page in view. Only same-site requests
+    // keeps notices and a chat widget for the page in view. Only same-site requests
     // are marked, as another site would have to allow the header first.
     document.addEventListener('turbo:before-fetch-request', function(event) {
         var headers = event.detail && event.detail.fetchOptions && event.detail.fetchOptions.headers;

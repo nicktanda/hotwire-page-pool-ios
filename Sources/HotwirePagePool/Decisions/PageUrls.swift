@@ -7,7 +7,7 @@ func samePage(_ left: String?, _ right: String?) -> Bool {
     return pageKey(left) == pageKey(right)
 }
 
-/// Whether `url` is `address` or a page under it on the same site, as `/timesheets/me/2026-10-28` is under `/timesheets/me`.
+/// Whether `url` is `address` or a page under it on the same site, as `/hours/me/2026-10-28` is under `/hours/me`.
 func isUnder(_ url: String, _ address: String?) -> Bool {
     guard let address, let base = URLComponents(string: address), let page = URLComponents(string: url),
           base.host?.lowercased() == page.host?.lowercased() else { return false }

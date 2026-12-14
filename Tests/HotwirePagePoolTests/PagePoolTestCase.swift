@@ -8,8 +8,8 @@ import XCTest
 /// them, with pages brought forward without waiting for a frame.
 class PagePoolTestCase: SiteTestCase {
     let overview = URL(string: "https://app.example.com/app/overview")!
-    let leave = URL(string: "https://app.example.com/app/leave")!
-    let roster = URL(string: "https://app.example.com/app/schedules/me")!
+    let inbox = URL(string: "https://app.example.com/app/inbox")!
+    let calendar = URL(string: "https://app.example.com/app/schedules/me")!
     let spare = URL(string: "https://app.example.com/app/page_pool/spare")!
     let gigabyte: UInt64 = 1024 * 1024 * 1024
 
@@ -117,9 +117,9 @@ class PagePoolTestCase: SiteTestCase {
         pool.onPageLoaded(PagePool.mainNavigatorName, owner: owner, keep: true, enabled: true)
     }
 
-    func leaveInASlot() {
-        pool.navigate(leave)
-        pool.onLoaded("page-0", url: leave.absoluteString)
+    func inboxInASlot() {
+        pool.navigate(inbox)
+        pool.onLoaded("page-0", url: inbox.absoluteString)
     }
 
     func deliver(_ body: [String: Any], from page: String) {

@@ -5,7 +5,7 @@
 //
 // When the user taps a link to a different page, the app opens it and keeps
 // this page open underneath. When the link only changes something on this
-// page, such as the week shown on a roster, the page handles it itself.
+// page, such as the week shown on a calendar, the page handles it itself.
 //
 // When the user goes back while a page they tapped is still loading, the
 // load is cancelled and they stay where they are. Otherwise the page first
@@ -17,7 +17,7 @@
 // page. Pages say so, and say which addresses count as the same page, with:
 //
 //   <meta name="page-pool-enabled" content="true">
-//   <meta name="page-pool-scope" content="/mobile_app/schedules/me">
+//   <meta name="page-pool-scope" content="/app/schedules/me">
 //
 // page-pool.js does the rest: it tells the app about the page, and refreshes
 // a page the app has kept open when the user comes back to it.
@@ -34,7 +34,7 @@
     // --- Visits ---
 
     // Whether two paths are the same page: the same path, or both within the
-    // scope the page declares, as each week of a roster is.
+    // scope the page declares, as each week of a calendar is.
     function withinThisPage(path, other) {
         if (path === other) return true;
         var scope = meta('page-pool-scope');

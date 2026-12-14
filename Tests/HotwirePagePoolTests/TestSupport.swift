@@ -98,8 +98,8 @@ final class SpyWebView: PageWebView {
 
 extension String {
     /// Whether this script mentions `address`. The app writes addresses into its
-    /// scripts as JSON, which escapes each slash, so `https://app.example.com/leave`
-    /// appears as `https:\/\/app.example.com\/leave`; this matches either form.
+    /// scripts as JSON, which escapes each slash, so `https://app.example.com/inbox`
+    /// appears as `https:\/\/app.example.com\/inbox`; this matches either form.
     func mentions(_ address: String) -> Bool {
         contains(address) || contains(address.replacingOccurrences(of: "/", with: "\\/"))
     }

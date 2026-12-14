@@ -1,6 +1,6 @@
 import UIKit
 
-/// What the pool tells the app around it, so the pool itself knows nothing of the bottom bar or the spinner.
+/// What the pool tells the app around it, so the pool itself knows nothing of the tab bar or the spinner.
 protocol PagePoolHost: AnyObject {
     /// `source`'s page came on screen. `url` is nil for a page still on its first load.
     func pageShown(source: String, at url: URL?)

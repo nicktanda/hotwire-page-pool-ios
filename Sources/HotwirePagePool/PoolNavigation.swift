@@ -251,7 +251,7 @@ final class PoolNavigation {
         pages.letGoUnlessTyping(hostId)
     }
 
-    /// A page on the app's other site, such as my.workforce.com from my.tanda.co, can't be visited by the page's Turbo, so it is loaded from scratch through Hotwire instead.
+    /// A page on the app's other site, such as other.example.com from app.example.com, can't be visited by the page's Turbo, so it is loaded from scratch through Hotwire instead.
     func visitInPlace(_ hostId: Int, _ address: String) {
         guard let url = URL(string: address) else { return }
         pages.refreshOver(hostId)
@@ -312,8 +312,8 @@ final class PoolNavigation {
         return true
     }
 
-    /// The page on screen can land where a kept page already is, as when the
-    /// leave form sends the user back to Leave. The older copy would otherwise be found first.
+    /// The page on screen can land where a kept page already is, as when a
+    /// form sends the user back to the list it came from. The older copy would otherwise be found first.
     private func dropOlderCopy(of hostId: Int, at url: String) {
         guard hostId == state.currentHostId, let older = state.hiddenHostAt(url), older != state.loadingHostId else { return }
         pages.letGoUnlessTyping(older)

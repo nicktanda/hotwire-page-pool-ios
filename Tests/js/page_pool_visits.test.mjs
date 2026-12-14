@@ -13,8 +13,8 @@ const SCRIPT = read("page-pool-visits.js")
 const POOL_SCRIPT = read("page-pool.js")
 const POOL_NAVIGATION_SCRIPT = read("page-pool-navigation.js")
 const ORIGIN = "https://app.example.com"
-const LEAVE = `${ORIGIN}/app/leave`
-const ROSTER = `${ORIGIN}/app/schedules/me`
+const INBOX = `${ORIGIN}/app/inbox`
+const CALENDAR = `${ORIGIN}/app/schedules/me`
 
 const recorder = () => {
   const calls = []
@@ -27,7 +27,7 @@ const recorder = () => {
   return fn
 }
 
-function page({ at = LEAVE, pool = true, webSupportsPool = true, scope = null, appScope = "/app/", turbo = true } = {}) {
+function page({ at = INBOX, pool = true, webSupportsPool = true, scope = null, appScope = "/app/", turbo = true } = {}) {
   const window = new EventTarget()
   const document = new EventTarget()
   const browserBack = recorder()
@@ -93,53 +93,53 @@ function page({ at = LEAVE, pool = true, webSupportsPool = true, scope = null, a
 test("a forward visit to another page goes to the app's page pool", () => {
   const app = page()
 
-  app.visit(ROSTER)
+  app.visit(CALENDAR)
 
-  assert.deepEqual(app.window.PagePool.navigate.calls, [[ROSTER]])
+  assert.deepEqual(app.window.PagePool.navigate.calls, [[CALENDAR]])
   assert.deepEqual(app.visitedNatively(), [])
 })
 
 test("a visit is left to Hotwire until the site switches the pool on", () => {
   const app = page({ webSupportsPool: false })
 
-  app.visit(ROSTER)
+  app.visit(CALENDAR)
 
   assert.deepEqual(app.window.PagePool.navigate.calls, [])
   assert.deepEqual(app.visitedNatively(), [])
-  assert.deepEqual(app.proposedToHotwire(), [ROSTER])
+  assert.deepEqual(app.proposedToHotwire(), [CALENDAR])
 })
 
 test("a visit is left to Hotwire in an app without the pool", () => {
   const app = page({ pool: false })
 
-  app.visit(ROSTER)
+  app.visit(CALENDAR)
 
   assert.deepEqual(app.visitedNatively(), [])
-  assert.deepEqual(app.proposedToHotwire(), [ROSTER])
+  assert.deepEqual(app.proposedToHotwire(), [CALENDAR])
 })
 
 test("a visit is left to Hotwire on a page without Turbo", () => {
   const app = page({ turbo: false })
 
-  app.visit(ROSTER)
+  app.visit(CALENDAR)
 
   assert.deepEqual(app.window.PagePool.navigate.calls, [])
-  assert.deepEqual(app.proposedToHotwire(), [ROSTER])
+  assert.deepEqual(app.proposedToHotwire(), [CALENDAR])
 })
 
 test("a replace visit stays in this page", () => {
   const app = page()
 
-  app.visit(ROSTER, { action: "replace" })
+  app.visit(CALENDAR, { action: "replace" })
 
   assert.deepEqual(app.window.PagePool.navigate.calls, [])
-  assert.deepEqual(app.visitedNatively(), [ROSTER])
+  assert.deepEqual(app.visitedNatively(), [CALENDAR])
 })
 
 test("a form's result stays in the page that sent it", () => {
   const app = page()
 
-  app.visit(ROSTER, { action: "advance", response: { statusCode: 200 } })
+  app.visit(CALENDAR, { action: "advance", response: { statusCode: 200 } })
 
   assert.deepEqual(app.window.PagePool.navigate.calls, [])
 })
@@ -147,19 +147,19 @@ test("a form's result stays in the page that sent it", () => {
 test("a link that only changes this page's query stays in this page", () => {
   const app = page()
 
-  app.visit(`${LEAVE}?page=2`)
+  app.visit(`${INBOX}?page=2`)
 
   assert.deepEqual(app.window.PagePool.navigate.calls, [])
-  assert.deepEqual(app.visitedNatively(), [`${LEAVE}?page=2`])
+  assert.deepEqual(app.visitedNatively(), [`${INBOX}?page=2`])
 })
 
 test("a visit the pool turns down is made in this page instead", () => {
   const app = page()
   app.window.PagePool.navigate.returns = false
 
-  app.visit(ROSTER)
+  app.visit(CALENDAR)
 
-  assert.deepEqual(app.visitedNatively(), [ROSTER])
+  assert.deepEqual(app.visitedNatively(), [CALENDAR])
 })
 
 test("a page outside the app's scope is left to the native side", () => {
@@ -186,27 +186,27 @@ test("a page on another origin is left to the native side, even within the app's
 test("every page is left to the native side until the app has said its scope", () => {
   const app = page({ appScope: "" })
 
-  app.visit(ROSTER)
+  app.visit(CALENDAR)
 
   assert.deepEqual(app.window.PagePool.navigate.calls, [])
-  assert.deepEqual(app.proposedToHotwire(), [ROSTER])
+  assert.deepEqual(app.proposedToHotwire(), [CALENDAR])
 })
 
 test("the app's scope is the site's, whatever it is called", () => {
-  const app = page({ at: `${ORIGIN}/portal/leave`, appScope: "/portal/" })
+  const app = page({ at: `${ORIGIN}/portal/inbox`, appScope: "/portal/" })
 
   app.visit(`${ORIGIN}/portal/schedules/me`)
-  app.visit(ROSTER)
+  app.visit(CALENDAR)
 
   assert.deepEqual(app.window.PagePool.navigate.calls, [[`${ORIGIN}/portal/schedules/me`]])
-  assert.deepEqual(app.proposedToHotwire(), [ROSTER])
+  assert.deepEqual(app.proposedToHotwire(), [CALENDAR])
 })
 
 test("the script added again to the same page does nothing more", () => {
   const app = page()
 
   vm.runInContext(SCRIPT, app.window)
-  app.failVisit(`${LEAVE}/missing`, 404)
+  app.failVisit(`${INBOX}/missing`, 404)
 
   assert.equal(app.hotwireHeardOfFailure.calls.length, 1)
 })
@@ -233,8 +233,8 @@ test("back with nothing on this page's own history goes to the page behind in th
 })
 
 test("back steps through visits that stayed on this page, such as another week, first", () => {
-  const app = page({ at: ROSTER })
-  app.turboVisit(`${ROSTER}?date=2026-10-21`, "advance")
+  const app = page({ at: CALENDAR })
+  app.turboVisit(`${CALENDAR}?date=2026-10-21`, "advance")
 
   app.back()
 
@@ -243,9 +243,9 @@ test("back steps through visits that stayed on this page, such as another week, 
 })
 
 test("a visit to another page starts the steps on this page again", () => {
-  const app = page({ at: ROSTER })
-  app.turboVisit(`${ROSTER}?date=2026-10-21`, "advance")
-  app.turboVisit(LEAVE, "advance")
+  const app = page({ at: CALENDAR })
+  app.turboVisit(`${CALENDAR}?date=2026-10-21`, "advance")
+  app.turboVisit(INBOX, "advance")
 
   app.back()
 
@@ -253,9 +253,9 @@ test("a visit to another page starts the steps on this page again", () => {
 })
 
 test("a visit back through history leaves the steps on this page as they were", () => {
-  const app = page({ at: ROSTER })
-  app.turboVisit(`${ROSTER}?date=2026-10-21`, "advance")
-  app.turboVisit(LEAVE, "restore")
+  const app = page({ at: CALENDAR })
+  app.turboVisit(`${CALENDAR}?date=2026-10-21`, "advance")
+  app.turboVisit(INBOX, "restore")
 
   app.back()
 
@@ -264,8 +264,8 @@ test("a visit back through history leaves the steps on this page as they were", 
 })
 
 test("each step back on this page takes one off", () => {
-  const app = page({ at: ROSTER })
-  app.turboVisit(`${ROSTER}?date=2026-10-21`, "advance")
+  const app = page({ at: CALENDAR })
+  app.turboVisit(`${CALENDAR}?date=2026-10-21`, "advance")
   app.popstate()
 
   app.back()
@@ -274,10 +274,10 @@ test("each step back on this page takes one off", () => {
 })
 
 test("steps back past the start of this page do not swallow the next visit on it", () => {
-  const app = page({ at: ROSTER })
+  const app = page({ at: CALENDAR })
   app.popstate()
   app.popstate()
-  app.turboVisit(`${ROSTER}?date=2026-10-21`, "advance")
+  app.turboVisit(`${CALENDAR}?date=2026-10-21`, "advance")
 
   app.back()
 
@@ -286,8 +286,8 @@ test("steps back past the start of this page do not swallow the next visit on it
 })
 
 test("the pool reusing this page clears its steps", () => {
-  const app = page({ at: ROSTER })
-  app.turboVisit(`${ROSTER}?date=2026-10-21`, "advance")
+  const app = page({ at: CALENDAR })
+  app.turboVisit(`${CALENDAR}?date=2026-10-21`, "advance")
 
   app.window.__resetInPageSteps()
   app.back()
@@ -309,7 +309,7 @@ test("back with nothing behind in the pool goes back in the browser's own histor
 test("moving on within this page cancels a page still loading behind it", () => {
   const app = page()
 
-  app.visit(`${LEAVE}?page=2`, { action: "replace" })
+  app.visit(`${INBOX}?page=2`, { action: "replace" })
 
   assert.equal(app.window.PagePool.abandonLoad.calls.length, 1)
 })
@@ -317,7 +317,7 @@ test("moving on within this page cancels a page still loading behind it", () => 
 test("a refresh of this page, such as one the server broadcasts, leaves a page loading behind alone", () => {
   const app = page()
 
-  app.visit(LEAVE, { action: "replace" })
+  app.visit(INBOX, { action: "replace" })
 
   assert.equal(app.window.PagePool.abandonLoad.calls.length, 0)
 })
@@ -329,9 +329,9 @@ test("a visit made in the page that the server answers with an error is reported
   const hotwire = app.window.turboNative.visitRequestFailedWithStatusCode
   app.window.turboNative.visitRequestFailedWithStatusCode = hotwire
 
-  app.failVisit(`${LEAVE}/missing`, 404)
+  app.failVisit(`${INBOX}/missing`, 404)
 
-  assert.deepEqual(order, [["app", `${LEAVE}/missing`]])
+  assert.deepEqual(order, [["app", `${INBOX}/missing`]])
   assert.equal(app.hotwireHeardOfFailure.calls.length, 1, "Hotwire still hears of it")
 })
 
@@ -346,7 +346,7 @@ test("sending a form from this page cancels a page still loading behind it", () 
 test("a visit handed to the pool leaves the pool to decide about the page loading behind", () => {
   const app = page()
 
-  app.visit(ROSTER)
+  app.visit(CALENDAR)
 
   assert.equal(app.window.PagePool.abandonLoad.calls.length, 0)
 })
@@ -370,11 +370,11 @@ test("the page's own back is left for the app to fall back on", () => {
 
 // ------------------------------------------------------------ a page that declares its scope
 
-const ROSTER_SCOPE = "/app/schedules/me"
+const CALENDAR_SCOPE = "/app/schedules/me"
 const WEEK = (date) => `${ORIGIN}/app/schedules/me/${date}`
 
 test("a visit to another week of a page that declares its scope stays in the page", () => {
-  const app = page({ at: WEEK("2026-10-19"), scope: ROSTER_SCOPE })
+  const app = page({ at: WEEK("2026-10-19"), scope: CALENDAR_SCOPE })
 
   app.visit(WEEK("2026-10-26"))
 
@@ -382,8 +382,8 @@ test("a visit to another week of a page that declares its scope stays in the pag
   assert.deepEqual(app.visitedNatively(), [WEEK("2026-10-26")])
 })
 
-test("the page's own address without a week is within its scope too, as the roster tab is", () => {
-  const app = page({ at: WEEK("2026-11-02"), scope: ROSTER_SCOPE })
+test("the page's own address without a week is within its scope too, as the calendar tab is", () => {
+  const app = page({ at: WEEK("2026-11-02"), scope: CALENDAR_SCOPE })
 
   app.visit(`${ORIGIN}/app/schedules/me`)
 
@@ -391,15 +391,15 @@ test("the page's own address without a week is within its scope too, as the rost
 })
 
 test("a visit outside the declared scope still goes to the pool", () => {
-  const app = page({ at: WEEK("2026-10-19"), scope: ROSTER_SCOPE })
+  const app = page({ at: WEEK("2026-10-19"), scope: CALENDAR_SCOPE })
 
-  app.visit(LEAVE)
+  app.visit(INBOX)
 
-  assert.deepEqual(app.window.PagePool.navigate.calls, [[LEAVE]])
+  assert.deepEqual(app.window.PagePool.navigate.calls, [[INBOX]])
 })
 
 test("a path that only starts the same, such as a sibling page, is outside the scope", () => {
-  const app = page({ at: WEEK("2026-10-19"), scope: ROSTER_SCOPE })
+  const app = page({ at: WEEK("2026-10-19"), scope: CALENDAR_SCOPE })
 
   app.visit(`${ORIGIN}/app/schedules/meetings`)
 
@@ -407,7 +407,7 @@ test("a path that only starts the same, such as a sibling page, is outside the s
 })
 
 test("back steps through the weeks visited within the scope before leaving the page", () => {
-  const app = page({ at: WEEK("2026-10-19"), scope: ROSTER_SCOPE })
+  const app = page({ at: WEEK("2026-10-19"), scope: CALENDAR_SCOPE })
   app.turboVisit(WEEK("2026-10-26"), "advance")
   app.turboVisit(WEEK("2026-11-02"), "advance")
 

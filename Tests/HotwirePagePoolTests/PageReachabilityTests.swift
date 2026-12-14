@@ -145,10 +145,10 @@ final class PageReachabilityTests: PagePoolTestCase {
         defer { window.isHidden = true }
         switchOn()
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         let behind = try XCTUnwrap(pool.navigator(for: 1)?.rootViewController.view)
-        XCTAssertTrue(containers.loading?.view === behind, "leave loads behind, in the window")
+        XCTAssertTrue(containers.loading?.view === behind, "inbox loads behind, in the window")
         XCTAssertFalse(behind.isUserInteractionEnabled)
         XCTAssertTrue(behind.accessibilityElementsHidden)
         XCTAssertTrue(pool.main.rootViewController.view.isUserInteractionEnabled)

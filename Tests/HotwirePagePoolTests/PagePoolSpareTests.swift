@@ -17,7 +17,7 @@ final class PagePoolSpareStateTests: PagePoolStateTestCase {
         let pool = pool()
         _ = pool.warmSpare(spare)
 
-        XCTAssertEqual(pool.navigate(to: leave, canGrow: true), .load(hostId: 1, url: leave, create: false, warm: true))
+        XCTAssertEqual(pool.navigate(to: inbox, canGrow: true), .load(hostId: 1, url: inbox, create: false, warm: true))
         XCTAssertTrue(pool.loadReusesHost, "the spare's own late report isn't taken for the new page")
         XCTAssertFalse(pool.loadShowsAnotherPage)
     }
@@ -31,7 +31,7 @@ final class PagePoolSpareStateTests: PagePoolStateTestCase {
 
     func testNoSpareIsReadiedWithoutRoomForAnotherPage() {
         let pool = pool(capacity: 2)
-        visit(pool, leave)
+        visit(pool, inbox)
 
         XCTAssertNil(pool.warmSpare(spare))
     }
@@ -45,11 +45,11 @@ final class PagePoolSpareStateTests: PagePoolStateTestCase {
     func testASpareStillStartingIsPassedOverForAPageThatHasStartedWhichIsReused() {
         let pool = growingThroughSpare()
         _ = pool.warmSpare(spare)
-        visit(pool, leave)
+        visit(pool, inbox)
         _ = pool.warmSpare(spare)
         pool.isStarted = { _ in false }
 
-        XCTAssertEqual(pool.navigate(to: roster, canGrow: true), .load(hostId: main, url: roster, create: false))
+        XCTAssertEqual(pool.navigate(to: calendar, canGrow: true), .load(hostId: main, url: calendar, create: false))
         XCTAssertEqual(pool.warmHostId, 2, "the spare keeps starting for the next tap")
     }
 
@@ -58,7 +58,7 @@ final class PagePoolSpareStateTests: PagePoolStateTestCase {
         _ = pool.warmSpare(spare)
         pool.isStarted = { _ in false }
 
-        XCTAssertEqual(pool.navigate(to: leave, canGrow: true), .load(hostId: main, url: leave, create: false))
+        XCTAssertEqual(pool.navigate(to: inbox, canGrow: true), .load(hostId: main, url: inbox, create: false))
     }
 
     func testAPageOnScreenHoldingTypingStillGetsANewWebViewWhenThereIsNowhereElseToGo() {
@@ -66,7 +66,7 @@ final class PagePoolSpareStateTests: PagePoolStateTestCase {
         _ = pool.warmSpare(spare)
         pool.isStarted = { _ in false }
 
-        XCTAssertEqual(pool.navigate(to: leave, canGrow: true, holdsTyping: { $0 == self.main }), .load(hostId: 2, url: leave, create: true))
+        XCTAssertEqual(pool.navigate(to: inbox, canGrow: true, holdsTyping: { $0 == self.main }), .load(hostId: 2, url: inbox, create: true))
     }
 
     func testASpareStillStartingCountsTowardTheLimitSoAPageHoldingTypingAtTheLimitGivesUpItsWebViewInstead() {
@@ -74,15 +74,15 @@ final class PagePoolSpareStateTests: PagePoolStateTestCase {
         _ = pool.warmSpare(spare)
         pool.isStarted = { _ in false }
 
-        XCTAssertEqual(pool.navigate(to: leave, canGrow: true, holdsTyping: { $0 == self.main }), .load(hostId: main, url: leave, create: false))
+        XCTAssertEqual(pool.navigate(to: inbox, canGrow: true, holdsTyping: { $0 == self.main }), .load(hostId: main, url: inbox, create: false))
     }
 
     func testThePageOnScreenGivesUpItsWebViewBeforeAHiddenPageHoldingTypingDoes() {
         let pool = growingThroughSpare()
         _ = pool.warmSpare(spare)
-        visit(pool, leave)
+        visit(pool, inbox)
 
-        XCTAssertEqual(pool.navigate(to: roster, canGrow: true, holdsTyping: { $0 == self.main }), .load(hostId: 1, url: roster, create: false))
+        XCTAssertEqual(pool.navigate(to: calendar, canGrow: true, holdsTyping: { $0 == self.main }), .load(hostId: 1, url: calendar, create: false))
     }
 
 
@@ -90,7 +90,7 @@ final class PagePoolSpareStateTests: PagePoolStateTestCase {
         let pool = pool()
         _ = pool.warmSpare(spare)
 
-        XCTAssertEqual(pool.navigate(to: leave, canGrow: true), .load(hostId: 1, url: leave, create: false, warm: true))
+        XCTAssertEqual(pool.navigate(to: inbox, canGrow: true), .load(hostId: 1, url: inbox, create: false, warm: true))
         XCTAssertNil(pool.warmHostId)
     }
 
@@ -98,36 +98,36 @@ final class PagePoolSpareStateTests: PagePoolStateTestCase {
         let pool = pool()
         _ = pool.warmSpare(spare)
 
-        XCTAssertEqual(pool.navigate(to: leave, canGrow: false), .load(hostId: 1, url: leave, create: false, warm: true))
+        XCTAssertEqual(pool.navigate(to: inbox, canGrow: false), .load(hostId: 1, url: inbox, create: false, warm: true))
     }
 
     func testThePageAfterTheSpareIsUsedGoesIntoANewWebViewNotTheSpares() {
         let pool = pool()
         _ = pool.warmSpare(spare)
-        visit(pool, leave)
+        visit(pool, inbox)
 
-        XCTAssertEqual(visit(pool, roster), .load(hostId: 2, url: roster, create: true))
+        XCTAssertEqual(visit(pool, calendar), .load(hostId: 2, url: calendar, create: true))
     }
 
     func testALateReportOfTheSparePageIsNotTheNewPages() {
         let pool = pool()
         _ = pool.warmSpare(spare)
-        _ = pool.navigate(to: leave, canGrow: true)
+        _ = pool.navigate(to: inbox, canGrow: true)
 
         XCTAssertTrue(pool.isStaleRender(hostId: 1, url: spare))
-        XCTAssertFalse(pool.isStaleRender(hostId: 1, url: leave))
+        XCTAssertFalse(pool.isStaleRender(hostId: 1, url: inbox))
     }
 
     func testTheSparesEmptyPageReportingAfterAPageWentIntoItIsNotThatPage() throws {
         let pool = pool()
         _ = pool.warmSpare(spare)
-        _ = pool.navigate(to: leave, canGrow: true)
+        _ = pool.navigate(to: inbox, canGrow: true)
         pool.onLoadStarted(hostId: 1, token: try XCTUnwrap(pool.loadToken))
 
         pool.onPageChanged(1, url: spare)
 
         XCTAssertTrue(pool.isSpareReport(1, url: spare))
-        XCTAssertEqual(pool.stackEntries.last?.url, leave)
+        XCTAssertEqual(pool.stackEntries.last?.url, inbox)
         XCTAssertNotEqual(pool.urlOf(1), spare)
     }
 
@@ -147,7 +147,7 @@ final class PagePoolSpareStateTests: PagePoolStateTestCase {
 
         XCTAssertEqual(pool.dropWarm(), 1)
 
-        XCTAssertEqual(pool.navigate(to: leave, canGrow: true), .load(hostId: 1, url: leave, create: true))
+        XCTAssertEqual(pool.navigate(to: inbox, canGrow: true), .load(hostId: 1, url: inbox, create: true))
     }
 
     func testTheSpareGoesWithTheSessionAsItWasLoadedUnderThePreviousOne() {
@@ -249,15 +249,15 @@ final class PagePoolSpareTests: PagePoolTestCase {
         let page = try XCTUnwrap(pool.navigator(for: 1)?.rootViewController)
         XCTAssertFalse(containers.isInWindow(page), "precondition: the spare left the window once it landed")
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         XCTAssertTrue(containers.isInWindow(page), "loading behind, so it draws")
-        pool.onLoaded("page-0", url: leave.absoluteString)
+        pool.onLoaded("page-0", url: inbox.absoluteString)
         drainMainQueue()
-        XCTAssertEqual(pool.state.currentHostId, 1, "precondition: leave came forward")
+        XCTAssertEqual(pool.state.currentHostId, 1, "precondition: inbox came forward")
         XCTAssertTrue(containers.isInWindow(page))
 
         XCTAssertTrue(pool.back())
-        assertEventually("leave to leave the window, so it knows it's hidden") { !self.containers.isInWindow(page) }
+        assertEventually("inbox to leave the window, so it knows it's hidden") { !self.containers.isInWindow(page) }
     }
 
     func testAPageBroughtBackMayRefreshSoTheSpareWaitsUntilItSaysAgainThatItHasFinished() throws {
@@ -265,9 +265,9 @@ final class PagePoolSpareTests: PagePoolTestCase {
         switchOn()
         pool.onPageSettled(PagePool.mainNavigatorName, settled: true)
         assertEventually("the spare to start") { self.pool.state.warmHostId != nil }
-        openThroughSpare(leave, "page-0")
+        openThroughSpare(inbox, "page-0")
         pool.onPageSettled("page-0", settled: true)
-        assertEventually("a spare to start on Leave") { self.pool.state.warmHostId != nil }
+        assertEventually("a spare to start on Inbox") { self.pool.state.warmHostId != nil }
         let warm = try XCTUnwrap(pool.state.warmHostId)
         pool.onLoadFailed(pool.navigatorName(warm), url: spare.absoluteString)
         XCTAssertNil(pool.state.warmHostId, "precondition: the spare failed and is held back")
@@ -291,7 +291,7 @@ final class PagePoolSpareTests: PagePoolTestCase {
         XCTAssertNil(pool.state.warmHostId, "none is tried again straight away")
 
         pool.outOfSight.giveUpAfter = PagePoolRules.outOfSightGiveUp
-        pool.navigate(leave)
+        pool.navigate(inbox)
         pool.onPageSettled(PagePool.mainNavigatorName, settled: true)
 
         assertEventually("a new spare to start") { self.pool.state.warmHostId != nil }
@@ -299,15 +299,15 @@ final class PagePoolSpareTests: PagePoolTestCase {
 
     func testBackThatAbandonsALoadIntoAPageAlreadySeenStartsASpareAgain() throws {
         withSpare()
-        openThroughSpare(leave, "page-0")
+        openThroughSpare(inbox, "page-0")
         XCTAssertTrue(pool.back())
         assertEventually("the next spare to start") { self.pool.state.warmHostId != nil }
         let failed = try XCTUnwrap(pool.state.warmHostId)
         pool.onLoadFailed(pool.navigatorName(failed), url: spare.absoluteString)
         XCTAssertNil(pool.state.warmHostId, "precondition: the spare failed and is held back")
 
-        pool.navigate(roster)
-        XCTAssertEqual(pool.state.loadingHostId, 1, "precondition: roster reuses hidden Leave")
+        pool.navigate(calendar)
+        XCTAssertEqual(pool.state.loadingHostId, 1, "precondition: calendar reuses hidden Inbox")
         XCTAssertTrue(pool.back())
 
         assertEventually("a new spare to start") { self.pool.state.warmHostId != nil }
@@ -325,7 +325,7 @@ final class PagePoolSpareTests: PagePoolTestCase {
         pool.onLoaded("page-0", url: spare.absoluteString)
         let spareNavigator = pool.navigator(for: 1)
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         XCTAssertEqual(pool.state.loadingHostId, 1)
         XCTAssertTrue(pool.navigator(for: 1) === spareNavigator)
@@ -336,8 +336,8 @@ final class PagePoolSpareTests: PagePoolTestCase {
     func testOnceTheSparesPageComesForwardAnotherSpareStarts() {
         withSpare()
         pool.onLoaded("page-0", url: spare.absoluteString)
-        pool.navigate(leave)
-        pool.onLoaded("page-0", url: leave.absoluteString)
+        pool.navigate(inbox)
+        pool.onLoaded("page-0", url: inbox.absoluteString)
 
         drainMainQueue()
 
@@ -348,25 +348,25 @@ final class PagePoolSpareTests: PagePoolTestCase {
     func testAPageWhoseWebViewIsRebuiltAtTheSparesPageGoesBackToItAndKeepsItsPlace() {
         withSpare()
         pool.onLoaded("page-0", url: spare.absoluteString)
-        pool.navigate(leave)
-        pool.onLoaded("page-0", url: leave.absoluteString)
+        pool.navigate(inbox)
+        pool.onLoaded("page-0", url: inbox.absoluteString)
         drainMainQueue()
-        XCTAssertEqual(pool.state.currentHostId, 1, "precondition: leave came forward in the spare's web view")
+        XCTAssertEqual(pool.state.currentHostId, 1, "precondition: inbox came forward in the spare's web view")
 
         // Hotwire rebuilds the web view at the spare's page, and both the page and Hotwire report it.
         pool.noteSessionWebView(SpyWebView(frame: .zero, configuration: WKWebViewConfiguration()), of: 1)
         pool.onLoaded("page-0", url: spare.absoluteString)
         pool.onLoaded("page-0", url: spare.absoluteString)
 
-        XCTAssertTrue(spy(1)?.evaluated.contains { $0.isVisit(to: "leave") } ?? false, "it is sent back to leave")
-        XCTAssertEqual(pool.state.urlOf(1), leave.absoluteString)
-        XCTAssertEqual(pool.state.stackEntries.last?.url, leave.absoluteString)
+        XCTAssertTrue(spy(1)?.evaluated.contains { $0.isVisit(to: "inbox") } ?? false, "it is sent back to inbox")
+        XCTAssertEqual(pool.state.urlOf(1), inbox.absoluteString)
+        XCTAssertEqual(pool.state.stackEntries.last?.url, inbox.absoluteString)
     }
 
     func testNoSpareStartsWhileAPageIsLoadingBehind() {
         // With no spare yet, a tap would visit within main, so this one opens a web view to load behind.
         pool.state.growsThroughSpare = false
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         switchOn()
         drainMainQueue()
@@ -384,9 +384,9 @@ final class PagePoolSpareTests: PagePoolTestCase {
 
     func testASpareStillStartingIsPassedOverSoTheTapReusesAPageThatHasStartedRatherThanWait() {
         withSpare()
-        openThroughSpare(leave, "page-0")
+        openThroughSpare(inbox, "page-0")
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
 
         XCTAssertEqual(pool.state.loadingHostId, PagePool.mainHostId, "main has started, the new spare hasn't")
         XCTAssertEqual(pool.state.warmHostId, 2, "the spare keeps starting for the next tap")
@@ -394,10 +394,10 @@ final class PagePoolSpareTests: PagePoolTestCase {
 
     func testATapWhileTheSpareIsStartingLeavesTheSpareInTheWindowSoItsLoadGoesOn() throws {
         withSpare()
-        openThroughSpare(leave, "page-0")
+        openThroughSpare(inbox, "page-0")
         let starting = try XCTUnwrap(pool.state.warmHostId.flatMap { pool.navigator(for: $0)?.rootViewController })
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
 
         let loading = try XCTUnwrap(pool.state.loadingHostId.flatMap { pool.navigator(for: $0)?.rootViewController })
         XCTAssertTrue(containers.isInWindow(loading), "the page tapped loads behind")
@@ -408,35 +408,35 @@ final class PagePoolSpareTests: PagePoolTestCase {
     func testOnAFullPoolNoPageIsLetGoForASpareAndTheNextNewPageReusesTheOneSeenLongestAgo() {
         pool.state.capacity = 3
         withSpare()
-        openThroughSpare(leave, "page-0")
-        openThroughSpare(roster, "page-1")
+        openThroughSpare(inbox, "page-0")
+        openThroughSpare(calendar, "page-1")
 
         XCTAssertNil(pool.state.warmHostId, "the spare only takes a free navigator")
-        XCTAssertNotNil(pool.state.hiddenHostAt(leave.absoluteString), "leave is still kept")
+        XCTAssertNotNil(pool.state.hiddenHostAt(inbox.absoluteString), "inbox is still kept")
 
         pool.navigate(URL(string: "https://app.example.com/app/settings")!)
 
         XCTAssertEqual(pool.state.loadingHostId, PagePool.mainHostId, "main, the hidden page seen longest ago, gives its web view")
-        XCTAssertNotNil(pool.state.hiddenHostAt(leave.absoluteString), "leave is still kept")
+        XCTAssertNotNil(pool.state.hiddenHostAt(inbox.absoluteString), "inbox is still kept")
     }
 
     func testWithASpareAlreadyWaitingAPageComingForwardLetsNoOtherPageGo() {
         pool.state.capacity = 3
         withSpare()
-        openThroughSpare(leave, "page-0")
+        openThroughSpare(inbox, "page-0")
         let warm = pool.state.warmHostId
 
         XCTAssertTrue(pool.back())
         drainMainQueue()
 
         XCTAssertEqual(pool.state.warmHostId, warm)
-        XCTAssertNotNil(pool.state.hiddenHostAt(leave.absoluteString), "leave is still kept")
+        XCTAssertNotNil(pool.state.hiddenHostAt(inbox.absoluteString), "inbox is still kept")
     }
 
     func testAPoolOfTwoKeepsNoSpareOnceBothItsPagesAreUsed() {
         pool.state.capacity = 2
         withSpare()
-        openThroughSpare(leave, "page-0")
+        openThroughSpare(inbox, "page-0")
 
         XCTAssertNil(pool.state.warmHostId)
     }
@@ -444,7 +444,7 @@ final class PagePoolSpareTests: PagePoolTestCase {
     func testTheNextSpareStartsAsSoonAsTheSparesPageComesForward() {
         pool.outOfSight.quietDelay = 60
         withSpare()
-        openThroughSpare(leave, "page-0")
+        openThroughSpare(inbox, "page-0")
 
         XCTAssertEqual(pool.state.warmHostId, 2, "it doesn't wait for the app to be quiet")
     }
@@ -484,12 +484,12 @@ final class PagePoolSpareTests: PagePoolTestCase {
         withSpare()
         let warm = try XCTUnwrap(pool.state.warmHostId)
         pool.onLoaded(pool.navigatorName(warm), url: spare.absoluteString)
-        pool.navigate(leave)
-        XCTAssertEqual(pool.state.loadingHostId, warm, "precondition: leave loads in the spare")
+        pool.navigate(inbox)
+        XCTAssertEqual(pool.state.loadingHostId, warm, "precondition: inbox loads in the spare")
 
         pool.cancelLoad()
 
-        XCTAssertNil(pool.state.hiddenHostAt(leave.absoluteString), "nobody saw it, so it isn't kept")
+        XCTAssertNil(pool.state.hiddenHostAt(inbox.absoluteString), "nobody saw it, so it isn't kept")
         XCTAssertTrue(recorded.contains { $0.hasPrefix("let go page=\(pool.navigatorName(warm))") }, "\(recorded)")
     }
 

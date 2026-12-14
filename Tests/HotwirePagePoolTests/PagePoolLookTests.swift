@@ -19,7 +19,7 @@ final class PagePoolLookTests: PagePoolTestCase {
         pool.main.start()
         parent.view.layoutIfNeeded()
         drainMainQueue(for: 0.3)
-        leaveInASlot()
+        inboxInASlot()
         parent.view.layoutIfNeeded()
         drainMainQueue(for: 0.3)
         let mainWebView = try XCTUnwrap(spy(PagePool.mainHostId))
@@ -35,7 +35,7 @@ final class PagePoolLookTests: PagePoolTestCase {
 
     func testMainOutOfSightHoldingTypingStaysAsItIs() {
         pool.onTyping(PagePool.mainNavigatorName, typing: true)
-        leaveInASlot()
+        inboxInASlot()
 
         pool.onLookChanged("page-0")
 
@@ -49,7 +49,7 @@ final class PagePoolLookTests: PagePoolTestCase {
     }
 
     func testMainOutOfSightCannotSayEveryPagesLookChanged() {
-        leaveInASlot()
+        inboxInASlot()
 
         pool.onLookChanged(PagePool.mainNavigatorName)
 
@@ -61,7 +61,7 @@ final class PagePoolLookTests: PagePoolTestCase {
         pool.options = PagePoolOptions(waitsForSettledPage: false, keepsSpare: true)
         pool.outOfSight.quietDelay = 0
         pool.outOfSight.spareURL = { [spare] in spare }
-        pool.onPreloadsListed(PagePool.mainNavigatorName, paths: "/app/leave")
+        pool.onPreloadsListed(PagePool.mainNavigatorName, paths: "/app/inbox")
         assertEventually("a spare to start") { self.pool.state.warmHostId != nil }
 
         pool.onLookChanged(PagePool.mainNavigatorName)
@@ -80,11 +80,11 @@ final class PagePoolLookTests: PagePoolTestCase {
         switchOn()
         pool.onPageLanded(PagePool.mainNavigatorName, overview)
         clock += 1
-        leaveInASlot()
+        inboxInASlot()
         clock += 1
-        pool.navigate(roster)
-        pool.onLoaded("page-1", url: roster.absoluteString)
-        pool.navigate(URL(string: "https://app.example.com/app/timesheets")!)
+        pool.navigate(calendar)
+        pool.onLoaded("page-1", url: calendar.absoluteString)
+        pool.navigate(URL(string: "https://app.example.com/app/hours")!)
         XCTAssertEqual(pool.state.loadingHostId, pool.state.mainHostId, "precondition: main, seen longest ago, is reused for the visit")
         let droppedBefore = host.dropped.count
 
@@ -103,11 +103,11 @@ final class PagePoolLookTests: PagePoolTestCase {
     }
 
     func testAHiddenPageHoldingTypingStays() {
-        leaveInASlot()
+        inboxInASlot()
         pool.onPageLoaded("page-0", owner: "owner-a", keep: false, enabled: true)
         pool.onTyping("page-0", typing: true)
         pool.back()
-        XCTAssertTrue(pool.state.isLive(1), "precondition: leave stays hidden, holding typing")
+        XCTAssertTrue(pool.state.isLive(1), "precondition: inbox stays hidden, holding typing")
 
         pool.onLookChanged(PagePool.mainNavigatorName)
 
@@ -115,9 +115,9 @@ final class PagePoolLookTests: PagePoolTestCase {
     }
 
     func testAHiddenPageWithoutTypingGoes() {
-        leaveInASlot()
+        inboxInASlot()
         pool.back()
-        XCTAssertTrue(pool.state.isLive(1), "precondition: leave is kept hidden")
+        XCTAssertTrue(pool.state.isLive(1), "precondition: inbox is kept hidden")
 
         pool.onLookChanged(PagePool.mainNavigatorName)
 

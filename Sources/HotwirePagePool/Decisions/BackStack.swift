@@ -2,7 +2,7 @@ import Foundation
 
 /// Never holds the same page twice in a row, so back always leaves the page on
 /// screen. The same page further down is real history, as when the user goes
-/// from Overview to Leave and back to Overview.
+/// from Overview to Inbox and back to Overview.
 final class BackStack {
     private var entries: [StackEntry] = []
 

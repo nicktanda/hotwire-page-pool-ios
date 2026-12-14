@@ -5,7 +5,7 @@ import XCTest
 
 /// What a page may ask of the pool through its message handler, tested against a fake pool so only the handler's own rules are checked.
 final class PagePoolMessageHandlerTests: SiteTestCase {
-    private let roster = "https://app.example.com/app/schedules/me"
+    private let calendar = "https://app.example.com/app/schedules/me"
 
     private final class FakeControls: PagePoolControls {
         var switchedOn = true
@@ -59,8 +59,8 @@ final class PagePoolMessageHandlerTests: SiteTestCase {
 
     func testAFrameInsideThePageOrAnotherSiteThePageWasSentToIsNotHeard() {
         deliver(["action": "pageLoaded", "owner": "someone-else", "keep": true, "enabled": false], fromTheAppsPage: false)
-        deliver(["action": "loaded", "url": roster], fromTheAppsPage: false)
-        deliver(["action": "navigate", "url": roster], fromTheAppsPage: false)
+        deliver(["action": "loaded", "url": calendar], fromTheAppsPage: false)
+        deliver(["action": "navigate", "url": calendar], fromTheAppsPage: false)
         deliver(["action": "back"], fromTheAppsPage: false)
 
         XCTAssertTrue(pool.loaded.isEmpty)
@@ -80,7 +80,7 @@ final class PagePoolMessageHandlerTests: SiteTestCase {
     }
 
     func testAPopUpScreensWebViewIsNotThePage() {
-        deliver(["action": "loaded", "url": roster], popUp: true)
+        deliver(["action": "loaded", "url": calendar], popUp: true)
         deliver(["action": "pageLoaded", "owner": "owner-a", "keep": false, "enabled": true], popUp: true)
 
         XCTAssertEqual(pool.reports, [])
@@ -118,14 +118,14 @@ final class PagePoolMessageHandlerTests: SiteTestCase {
     // MARK: - Visits
 
     func testThePageOnScreenHandsItsVisitsToThePool() {
-        deliver(["action": "navigate", "url": roster])
+        deliver(["action": "navigate", "url": calendar])
 
-        XCTAssertEqual(pool.navigated, [URL(string: roster)!])
+        XCTAssertEqual(pool.navigated, [URL(string: calendar)!])
     }
 
     func testAVisitToASiteTheAppDoesNotBelongToIsLeftAlone() {
-        deliver(["action": "navigate", "url": "https://evil.example.com/app/leave"])
-        deliver(["action": "navigate", "url": "http://app.example.com/app/leave"])
+        deliver(["action": "navigate", "url": "https://evil.example.com/app/inbox"])
+        deliver(["action": "navigate", "url": "http://app.example.com/app/inbox"])
 
         XCTAssertEqual(pool.navigated, [])
     }
@@ -136,17 +136,17 @@ final class PagePoolMessageHandlerTests: SiteTestCase {
         PagePoolEvents.problems = { kind, line in if kind == .fallback { reported.append(line) } }
         defer { PagePoolEvents.problems = previous }
 
-        deliver(["action": "navigate", "url": roster], from: "page-0")
+        deliver(["action": "navigate", "url": calendar], from: "page-0")
 
         XCTAssertEqual(pool.navigated, [])
-        XCTAssertEqual(reported, ["visit dropped, its page left the screen page=page-0 url=\(roster)"])
+        XCTAssertEqual(reported, ["visit dropped, its page left the screen page=page-0 url=\(calendar)"])
     }
 
     func testAVisitStillRunsIfItsPageOnlyLeftTheScreenBecauseAPageLoadingBehindCameForward() {
         pool.current = "page-0"
         pool.leftForALoad = "main"
 
-        deliver(["action": "navigate", "url": roster])
+        deliver(["action": "navigate", "url": calendar])
 
         XCTAssertEqual(pool.navigated.count, 1)
     }
@@ -154,7 +154,7 @@ final class PagePoolMessageHandlerTests: SiteTestCase {
     func testWithThePoolSwitchedOffVisitsAndBackStayInThePageWhateverItsDocumentStillSays() {
         pool.switchedOn = false
 
-        deliver(["action": "navigate", "url": roster])
+        deliver(["action": "navigate", "url": calendar])
         deliver(["action": "back"])
         deliver(["action": "cancelLoad"])
 
@@ -253,7 +253,7 @@ final class PagePoolMessageHandlerTests: SiteTestCase {
 
     func testEachReportSaysWhichPageItIs() {
         deliver(["action": "started"], from: "page-1")
-        deliver(["action": "loaded", "url": roster], from: "page-1")
+        deliver(["action": "loaded", "url": calendar], from: "page-1")
         deliver(["action": "refreshingInPlace"], from: "page-1")
         deliver(["action": "refreshEnded"], from: "page-1")
         deliver(["action": "dataChanged"], from: "page-1")
@@ -262,7 +262,7 @@ final class PagePoolMessageHandlerTests: SiteTestCase {
 
         XCTAssertEqual(pool.reports, [
             "started page-1",
-            "loaded page-1 \(roster)",
+            "loaded page-1 \(calendar)",
             "refreshing page-1",
             "refresh ended page-1",
             "changed page-1",
@@ -279,8 +279,8 @@ final class PagePoolMessageHandlerTests: SiteTestCase {
     }
 
     func testWhereThePageLandedIsOnlyHeardForTheAppsOwnSites() {
-        deliver(["action": "loaded", "url": "https://evil.example.com/app/leave"], from: "page-1")
-        deliver(["action": "loaded", "url": "http://app.example.com/app/leave"], from: "page-1")
+        deliver(["action": "loaded", "url": "https://evil.example.com/app/inbox"], from: "page-1")
+        deliver(["action": "loaded", "url": "http://app.example.com/app/inbox"], from: "page-1")
 
         XCTAssertEqual(pool.reports, [])
     }
@@ -288,9 +288,9 @@ final class PagePoolMessageHandlerTests: SiteTestCase {
     func testAPageHandingTheAppTurbosReloadIsStillHeardIfThePoolSwitchedOffAfterThePageWasToldYes() {
         pool.switchedOn = false
 
-        deliver(["action": "pageInvalidated", "url": roster])
+        deliver(["action": "pageInvalidated", "url": calendar])
 
-        XCTAssertEqual(pool.reports, ["invalidated main \(roster)"])
+        XCTAssertEqual(pool.reports, ["invalidated main \(calendar)"])
     }
 
     func testWithThePoolSwitchedOffAPageAskingToBeLoadedAgainIsStillPassedOnAsTheSiteMayHaveRestedItsLiveUpdates() {
@@ -302,27 +302,27 @@ final class PagePoolMessageHandlerTests: SiteTestCase {
     }
 
     func testAFailedVisitIsReportedWithTheAddressThatFailedOnlyForTheAppsOwnSites() {
-        deliver(["action": "failed", "url": roster])
+        deliver(["action": "failed", "url": calendar])
         deliver(["action": "failed", "url": "https://evil.example.com/app"])
 
-        XCTAssertEqual(pool.failures.map(\.url), [roster])
+        XCTAssertEqual(pool.failures.map(\.url), [calendar])
     }
 
     // MARK: - Reloads Turbo asks for
 
     func testTurboAskingForAFullReloadIsPassedOnWithThePageTurboMeantOnlyForTheAppsOwnSites() {
-        deliver(["action": "pageInvalidated", "url": roster], from: "page-0")
-        deliver(["action": "pageInvalidated", "url": "https://evil.example.com/app/leave"], from: "page-0")
+        deliver(["action": "pageInvalidated", "url": calendar], from: "page-0")
+        deliver(["action": "pageInvalidated", "url": "https://evil.example.com/app/inbox"], from: "page-0")
 
-        XCTAssertEqual(pool.reports, ["invalidated page-0 \(roster)"])
+        XCTAssertEqual(pool.reports, ["invalidated page-0 \(calendar)"])
     }
 
     // MARK: - Pages to load while quiet
 
     func testThePageOnScreenListsThePagesToLoadWhileTheAppIsQuiet() {
-        deliver(["action": "preload", "paths": "/app/overview /app/leave"])
+        deliver(["action": "preload", "paths": "/app/overview /app/inbox"])
 
-        XCTAssertEqual(pool.preloadLists, ["main /app/overview /app/leave"])
+        XCTAssertEqual(pool.preloadLists, ["main /app/overview /app/inbox"])
     }
 
     func testAPageOutOfSightOrWithThePoolOffListsNothing() {

@@ -3,20 +3,20 @@ import XCTest
 @testable import HotwirePagePool
 
 final class PagePoolTypingTests: PagePoolTestCase {
-    private let timesheets = URL(string: "https://app.example.com/app/timesheets")!
+    private let hours = URL(string: "https://app.example.com/app/hours")!
 
     override func setUp() {
         super.setUp()
         switchOn()
     }
 
-    private func rosterInASlot() {
-        pool.navigate(roster)
-        pool.onLoaded("page-1", url: roster.absoluteString)
+    private func calendarInASlot() {
+        pool.navigate(calendar)
+        pool.onLoaded("page-1", url: calendar.absoluteString)
     }
 
     func testAPageNotToBeKeptThatHoldsTypingStaysOnceTheUserLeavesIt() {
-        leaveInASlot()
+        inboxInASlot()
         pool.onPageLoaded("page-0", owner: "owner-a", keep: false, enabled: true)
         pool.onTyping("page-0", typing: true)
 
@@ -26,7 +26,7 @@ final class PagePoolTypingTests: PagePoolTestCase {
     }
 
     func testAPageLoadedAgainFromScratchNoLongerHoldsTheTypingItsOldPageDid() {
-        leaveInASlot()
+        inboxInASlot()
         pool.onPageLoaded("page-0", owner: "owner-a", keep: false, enabled: true)
         pool.onTyping("page-0", typing: true)
 
@@ -37,11 +37,11 @@ final class PagePoolTypingTests: PagePoolTestCase {
     }
 
     func testAPageLoadedAgainFromScratchAfterADeployNoLongerHoldsTheTypingItsOldPageDid() {
-        leaveInASlot()
+        inboxInASlot()
         pool.onPageLoaded("page-0", owner: "owner-a", keep: false, enabled: true)
         pool.onTyping("page-0", typing: true)
 
-        pool.onPageInvalidated("page-0", url: leave.absoluteString)
+        pool.onPageInvalidated("page-0", url: inbox.absoluteString)
         pool.back()
 
         XCTAssertFalse(pool.state.isLive(1), "dropped once left, as a page not to be kept is")
@@ -54,19 +54,19 @@ final class PagePoolTypingTests: PagePoolTestCase {
         switchOn()
         pool.onPageLanded(PagePool.mainNavigatorName, overview)
         clock += 1
-        leaveInASlot()
+        inboxInASlot()
         clock += 1
-        rosterInASlot()
+        calendarInASlot()
         pool.onTyping(PagePool.mainNavigatorName, typing: true)
 
-        pool.navigate(timesheets)
+        pool.navigate(hours)
 
         XCTAssertEqual(pool.state.loadingHostId, 1, "main was seen longest ago, but holds typing")
     }
 
     func testAMemoryWarningDropsAHiddenPageEvenWhenItHoldsTyping() {
-        leaveInASlot()
-        rosterInASlot()
+        inboxInASlot()
+        calendarInASlot()
         pool.onTyping("page-0", typing: true)
 
         pool.onMemoryWarning()
@@ -75,11 +75,11 @@ final class PagePoolTypingTests: PagePoolTestCase {
     }
 
     func testThePageOnScreenLandingWhereAKeptPageHoldingTypingIsKeepsThatCopy() {
-        leaveInASlot()
+        inboxInASlot()
         pool.onTyping("page-0", typing: true)
         pool.back()
 
-        pool.onLoaded(PagePool.mainNavigatorName, url: leave.absoluteString)
+        pool.onLoaded(PagePool.mainNavigatorName, url: inbox.absoluteString)
 
         XCTAssertTrue(pool.state.isLive(1))
     }
@@ -93,19 +93,19 @@ final class PagePoolTypingTests: PagePoolTestCase {
     }
 
     func testAKeptCopyHoldingTypingIsShownRatherThanFetchedFreshAfterAChange() {
-        leaveInASlot()
+        inboxInASlot()
         pool.onTyping("page-0", typing: true)
         pool.back()
         pool.onDataChanged(PagePool.mainNavigatorName)
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
 
         XCTAssertEqual(pool.state.currentHostId, 1)
         XCTAssertNil(pool.state.loadingHostId)
     }
 
     func testTypingThatEndsNoLongerKeepsThePage() {
-        leaveInASlot()
+        inboxInASlot()
         pool.onPageLoaded("page-0", owner: "owner-a", keep: false, enabled: true)
         pool.onTyping("page-0", typing: true)
         pool.onTyping("page-0", typing: false)

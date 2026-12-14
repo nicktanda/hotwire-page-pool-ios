@@ -10,11 +10,11 @@ final class PagePoolSettingsTests: XCTestCase {
     func testTrustsOnlyTheStartURLsOrigin() {
         PagePoolSettings.trustOrigin(of: URL(string: "https://app.example.com/app")!)
 
-        XCTAssertTrue(PagePoolSettings.isAppUrl("https://app.example.com/app/leave"))
-        XCTAssertTrue(PagePoolSettings.isAppUrl("https://APP.example.com:443/app/leave"))
-        XCTAssertFalse(PagePoolSettings.isAppUrl("http://app.example.com/app/leave"))
-        XCTAssertFalse(PagePoolSettings.isAppUrl("https://app.example.com:8443/app/leave"))
-        XCTAssertFalse(PagePoolSettings.isAppUrl("https://other.example.com/app/leave"))
+        XCTAssertTrue(PagePoolSettings.isAppUrl("https://app.example.com/app/inbox"))
+        XCTAssertTrue(PagePoolSettings.isAppUrl("https://APP.example.com:443/app/inbox"))
+        XCTAssertFalse(PagePoolSettings.isAppUrl("http://app.example.com/app/inbox"))
+        XCTAssertFalse(PagePoolSettings.isAppUrl("https://app.example.com:8443/app/inbox"))
+        XCTAssertFalse(PagePoolSettings.isAppUrl("https://other.example.com/app/inbox"))
     }
 
     func testReadsTheSitesSettings() {
@@ -23,7 +23,7 @@ final class PagePoolSettingsTests: XCTestCase {
         PagePoolSettings.read(#"{"scope":"/app/","sparePath":"/app/page_pool/spare","signInPaths":["/login/"],"ignoredQueryParams":["locale"]}"#)
 
         XCTAssertEqual(PagePoolSettings.spareURL()?.absoluteString, "https://app.example.com/app/page_pool/spare")
-        XCTAssertTrue(PagePoolSettings.isInScope("/app/leave"))
+        XCTAssertTrue(PagePoolSettings.isInScope("/app/inbox"))
         XCTAssertFalse(PagePoolSettings.isInScope("/admin"))
         XCTAssertEqual(PagePoolSettings.site.signInPaths, ["/login/"])
         XCTAssertEqual(PagePoolSettings.site.ignoredQueryParams, ["locale"])

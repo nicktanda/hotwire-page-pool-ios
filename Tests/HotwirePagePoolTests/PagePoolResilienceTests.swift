@@ -39,7 +39,7 @@ final class PagePoolResilienceTests: PagePoolTestCase {
         clock += PagePoolRules.returnCheckAfter
 
         pool.onWillEnterForeground()
-        pool.navigateFresh(leave)
+        pool.navigateFresh(inbox)
         drainMainQueue(for: PagePoolRules.returnCheckDelay + 0.3)
 
         XCTAssertFalse(spy(PagePool.mainHostId)?.evaluated.contains { $0.contains("__pagePoolShown") } ?? false)
@@ -125,7 +125,7 @@ final class PagePoolResilienceTests: PagePoolTestCase {
         var clock: TimeInterval = 100
         pool.now = { clock }
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         pool.onEnteredBackground()
         clock += PagePoolRules.returnCheckAfter
         recordFromHere()
@@ -175,23 +175,23 @@ final class PagePoolResilienceTests: PagePoolTestCase {
 
     func testAHiddenPageWhoseWebViewEndedIsLetGoRatherThanLoadedAgainOutOfSight() throws {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         XCTAssertTrue(pool.back())
-        let leaveHost = 1
-        let webView = try XCTUnwrap(spy(leaveHost))
+        let inboxHost = 1
+        let webView = try XCTUnwrap(spy(inboxHost))
         let hotwire = HotwireNavigation()
         webView.navigationDelegate = hotwire
 
         try endProcess(of: webView)
 
         XCTAssertEqual(hotwire.processEnded, 0, "Hotwire isn't asked to load it again out of sight")
-        assertEventually("the page to go") { !self.pool.state.isLive(leaveHost) }
-        XCTAssertNil(pool.navigator(for: leaveHost))
+        assertEventually("the page to go") { !self.pool.state.isLive(inboxHost) }
+        XCTAssertNil(pool.navigator(for: inboxHost))
     }
 
     func testThePageOnScreenWhoseWebViewEndedIsLoadedAgainByHotwire() throws {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         let webView = try XCTUnwrap(spy(1))
         let hotwire = HotwireNavigation()
         webView.navigationDelegate = hotwire
@@ -208,7 +208,7 @@ final class PagePoolResilienceTests: PagePoolTestCase {
         let webView = try XCTUnwrap(spy(PagePool.mainHostId))
         // As the scene sets main up, so the pool hears its web view ending.
         pool.prepare(webView, for: pool.main.rootViewController)
-        leaveInASlot()
+        inboxInASlot()
         let hotwire = HotwireNavigation()
         webView.navigationDelegate = hotwire
 
@@ -222,7 +222,7 @@ final class PagePoolResilienceTests: PagePoolTestCase {
 
     func testAHiddenPageWhoseWebViewHotwireRebuiltIsLetGo() {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         XCTAssertTrue(pool.back())
 
         // Hotwire builds a new web view when the app comes back to find the old
@@ -235,7 +235,7 @@ final class PagePoolResilienceTests: PagePoolTestCase {
 
     func testAHiddenPageWhoseWebViewEndedButCameOnScreenMeanwhileIsLoadedAgain() {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         recordFromHere()
 
         pool.letGoAfterItsWebViewEnded(1, loadAgainIfKept: true)
@@ -247,16 +247,16 @@ final class PagePoolResilienceTests: PagePoolTestCase {
 
     func testThePageOnScreenWhoseWebViewEndedIsSentBackToThePageItHadMovedOnTo() throws {
         switchOn()
-        leaveInASlot()
-        // The person moved on within the page, so its screen still says leave.
-        pool.onLoaded("page-0", url: roster.absoluteString)
+        inboxInASlot()
+        // The person moved on within the page, so its screen still says inbox.
+        pool.onLoaded("page-0", url: calendar.absoluteString)
         let webView = try XCTUnwrap(spy(1))
         webView.navigationDelegate = HotwireNavigation()
         try endProcess(of: webView)
         let before = webView.evaluated.count
 
         // Hotwire loads the address the page's screen was opened for.
-        pool.onLoaded("page-0", url: leave.absoluteString)
+        pool.onLoaded("page-0", url: inbox.absoluteString)
 
         let sent = webView.evaluated.dropFirst(before)
         XCTAssertTrue(sent.contains { $0.isVisit(to: "schedules/me") }, "\(Array(sent))")
@@ -265,26 +265,26 @@ final class PagePoolResilienceTests: PagePoolTestCase {
     func testAPageLoadingIntoAReusedWebViewThatEndedLoadsThePageTappedNotTheOneBefore() throws {
         pool.state.capacity = 2
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
         XCTAssertTrue(pool.back())
-        pool.navigate(roster)
-        XCTAssertEqual(pool.state.loadingHostId, 1, "precondition: leave's web view is reused for roster")
+        pool.navigate(calendar)
+        XCTAssertEqual(pool.state.loadingHostId, 1, "precondition: inbox's web view is reused for calendar")
         let webView = try XCTUnwrap(spy(1))
         webView.navigationDelegate = HotwireNavigation()
         try endProcess(of: webView)
         let before = webView.evaluated.count
 
-        // Hotwire loads the page the web view's screen was opened for, leave.
-        pool.onLoaded("page-0", url: leave.absoluteString)
+        // Hotwire loads the page the web view's screen was opened for, inbox.
+        pool.onLoaded("page-0", url: inbox.absoluteString)
 
         let sent = webView.evaluated.dropFirst(before)
         XCTAssertTrue(sent.contains { $0.isVisit(to: "schedules/me") }, "\(Array(sent))")
-        XCTAssertEqual(pool.state.currentHostId, PagePool.mainHostId, "leave doesn't come forward as the page tapped")
+        XCTAssertEqual(pool.state.currentHostId, PagePool.mainHostId, "inbox doesn't come forward as the page tapped")
     }
 
     func testThePageOnScreenWhoseWebViewEndedIsKept() {
         switchOn()
-        leaveInASlot()
+        inboxInASlot()
 
         pool.letGoAfterItsWebViewEnded(1)
 
@@ -379,9 +379,9 @@ final class PagePoolResilienceTests: PagePoolTestCase {
         let recovery = WebViewRecovery()
         let first = WKWebView()
 
-        XCTAssertFalse(recovery.note(first, of: 1, at: leave.absoluteString))
-        XCTAssertFalse(recovery.note(first, of: 1, at: leave.absoluteString))
-        XCTAssertTrue(recovery.note(WKWebView(), of: 1, at: leave.absoluteString))
+        XCTAssertFalse(recovery.note(first, of: 1, at: inbox.absoluteString))
+        XCTAssertFalse(recovery.note(first, of: 1, at: inbox.absoluteString))
+        XCTAssertTrue(recovery.note(WKWebView(), of: 1, at: inbox.absoluteString))
     }
 
     func testAWebViewBuiltAfterTheOneBeforeHasGoneIsStillToldApart() throws {
@@ -391,11 +391,11 @@ final class PagePoolResilienceTests: PagePoolTestCase {
         autoreleasepool {
             let first = WKWebView()
             before = first
-            recovery.note(first, of: 1, at: leave.absoluteString)
+            recovery.note(first, of: 1, at: inbox.absoluteString)
         }
         try XCTSkipIf(before != nil, "WebKit hasn't let the first web view go yet, so this can't check that case")
 
-        XCTAssertTrue(recovery.note(WKWebView(), of: 1, at: leave.absoluteString))
+        XCTAssertTrue(recovery.note(WKWebView(), of: 1, at: inbox.absoluteString))
     }
 }
 
@@ -431,7 +431,7 @@ final class PagePoolOutOfSightResilienceTests: PagePoolTestCase {
             drainMainQueue()
             XCTAssertNil(pool.state.warmHostId, "failure \(failure): the page on screen loading again, as a live update does, isn't moving on")
 
-            pool.navigate([leave, roster, leave][failure - 1])
+            pool.navigate([inbox, calendar, inbox][failure - 1])
             pool.onPageSettled(PagePool.mainNavigatorName, settled: true)
             assertEventually("failure \(failure): a spare is tried again once the person has moved on") {
                 self.pool.state.warmHostId != nil
@@ -499,7 +499,7 @@ final class PagePoolOutOfSightResilienceTests: PagePoolTestCase {
         drainMainQueue()
         pool.onLoaded(try spareName(), url: spare.absoluteString)
         drainMainQueue()
-        let ahead = try XCTUnwrap(pool.state.hiddenHostAt(roster.absoluteString), "roster is loading ahead")
+        let ahead = try XCTUnwrap(pool.state.hiddenHostAt(calendar.absoluteString), "calendar is loading ahead")
         XCTAssertTrue(containers.starting === pool.navigator(for: ahead)?.rootViewController, "precondition: still starting")
 
         pool.onEnteredBackground()
@@ -509,8 +509,8 @@ final class PagePoolOutOfSightResilienceTests: PagePoolTestCase {
         pool.onWillEnterForeground()
         drainMainQueue(for: 0.5)
         XCTAssertTrue(containers.starting === pool.navigator(for: ahead)?.rootViewController, "its full time again once back")
-        // A new spare may start in the slot roster leaves, so roster is looked for by its address.
-        assertEventually("it to be given up on once its time is up") { self.pool.state.hiddenHostAt(self.roster.absoluteString) == nil }
+        // A new spare may start in the slot calendar leaves, so calendar is looked for by its address.
+        assertEventually("it to be given up on once its time is up") { self.pool.state.hiddenHostAt(self.calendar.absoluteString) == nil }
     }
 
     func testAfterAMemoryWarningNothingLoadsOutOfSightUntilTheRestIsOverThenTheSpareStartsByItself() {
@@ -611,14 +611,14 @@ final class PagePoolOutOfSightResilienceTests: PagePoolTestCase {
         drainMainQueue()
         pool.onLoaded(try spareName(), url: spare.absoluteString)
         drainMainQueue()
-        let ahead = try XCTUnwrap(pool.state.hiddenHostAt(roster.absoluteString), "precondition: roster is loading ahead in what was the spare")
+        let ahead = try XCTUnwrap(pool.state.hiddenHostAt(calendar.absoluteString), "precondition: calendar is loading ahead in what was the spare")
         XCTAssertNil(pool.state.warmHostId, "precondition")
         pool.onEnteredBackground()
         clock += PagePoolRules.returnCheckAfter
         recordFromHere()
 
         pool.onWillEnterForeground()
-        pool.onLoaded(pool.navigatorName(ahead), url: roster.absoluteString)
+        pool.onLoaded(pool.navigatorName(ahead), url: calendar.absoluteString)
         drainMainQueue()
         XCTAssertNil(pool.state.warmHostId, "not before the check")
 

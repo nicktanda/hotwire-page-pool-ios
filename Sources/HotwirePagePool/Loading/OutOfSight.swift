@@ -272,7 +272,7 @@ final class OutOfSight {
     }
 
     /// The spare must be on the page on screen's site, because a Turbo visit
-    /// can't cross sites (such as my.tanda.co to my.workforce.com).
+    /// can't cross sites (such as app.example.com to other.example.com).
     private func spareAddress() -> URL? {
         guard let spare = spareURL() else { return nil }
         let onScreen = state.urlOf(state.currentHostId) ?? pages.navigators.webView(for: state.currentHostId)?.url?.absoluteString
@@ -299,7 +299,7 @@ final class OutOfSight {
 // MARK: - Pages loaded ahead
 
 extension OutOfSight {
-    /// The visit's requests say they're loaded ahead, so the site leaves notices and Intercom alone. A page that can't be
+    /// The visit's requests say they're loaded ahead, so the site leaves notices and a chat widget alone. A page that can't be
     /// visited this way is let go, because a full load couldn't say it was loaded ahead.
     private func visitAhead(_ hostId: Int, _ address: String) {
         guard let url = URL(string: address) else { return }
