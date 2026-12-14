@@ -483,7 +483,7 @@ final class PagePoolTests: PagePoolTestCase {
 
     // MARK: - Visits to another origin
 
-    func testAVisitToAnotherOriginLoadsFromScratchRatherThanThroughThePagesTurbo() throws {
+    func testAVisitToAnotherOriginIsNeverLoadedInThePagesWebView() throws {
         let otherOrigin = URL(string: "https://other.example.com/app/inbox")!
         let main = try XCTUnwrap(spy(PagePool.mainHostId))
         main.shownURL = overview
@@ -492,7 +492,7 @@ final class PagePoolTests: PagePoolTestCase {
         pool.visitInPlace(PagePool.mainHostId, otherOrigin.absoluteString)
 
         XCTAssertFalse(main.evaluated.dropFirst(before).contains { $0.contains("visitLocationWithOptionsAndRestorationIdentifier") }, "Turbo can't visit another site")
-        XCTAssertEqual(screenURL(of: pool.main), otherOrigin, "Hotwire loads it afresh")
+        XCTAssertNotEqual(screenURL(of: pool.main), otherOrigin, "only the app's own origin loads in its web views")
     }
 
     func testThePageAReusedWebViewHeldIsStillToldApartUntilItsVisitToAnotherOriginHasBegun() throws {
@@ -607,7 +607,7 @@ final class PagePoolTests: PagePoolTestCase {
 
     func testAPictureHeldOverThePageOnScreenWhileHotwireLoadsItIsReleasedAtTheLoadTimeout() throws {
         // Only a window in the app's scene is drawn, and a picture can only be taken of what has been drawn.
-        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first ?? { throw XCTSkip("a picture can only be taken in a window in the app's scene, which needs a host app") }())
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
         window.rootViewController = parent

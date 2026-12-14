@@ -156,6 +156,7 @@ final class PagePoolNavigatorTests: SiteTestCase {
         delegate.visitableDidFailRequest(screen, error: NSError(domain: "test", code: 1)) {}
         XCTAssertTrue(pool.showingError.contains(PagePool.mainHostId), "precondition")
 
+        screen.visitableView.activateWebView(pool.main.session.webView, forVisitable: screen)
         (screen as any Visitable).visitableDidActivateWebView(pool.main.session.webView)
         (screen as any Visitable).visitableDidRender()
 
@@ -472,7 +473,8 @@ final class PageDialogsTests: XCTestCase {
         XCTAssertNil(second.presentingViewController)
     }
 
-    func testADialogShowsOverWhateverScreenIsOnTop() {
+    func testADialogShowsOverWhateverScreenIsOnTop() throws {
+        try XCTSkipIf(UIApplication.shared.connectedScenes.isEmpty, "a dialog is only presented from a window in the app's scene, which needs a host app")
         let sheet = UIViewController()
         sheet.modalPresentationStyle = .fullScreen
         window.rootViewController?.present(sheet, animated: false)
