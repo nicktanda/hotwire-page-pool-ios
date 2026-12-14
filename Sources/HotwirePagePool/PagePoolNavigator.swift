@@ -39,10 +39,10 @@ public final class PagePoolNavigator: NSObject {
         pool.host = rootViewController
         pool.place(in: rootViewController.pageContainers)
         pool.observeSystem()
-        pool.prepare(main.session.webView, for: main.rootViewController)
     }
 
     public func start() {
+        pool.prepare(main.session.webView, for: main.rootViewController)
         main.start()
     }
 

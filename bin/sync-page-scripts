@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "usage: bin/sync-page-scripts <version>       copy the page scripts from the hotwire-page-pool npm release"
+  echo "       bin/sync-page-scripts --from <dir>    copy them from a local hotwire-page-pool checkout"
+  echo "       bin/sync-page-scripts --check         fail if the copies differ from the recorded release"
+}
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+assets="$root/Sources/HotwirePagePool/Resources"
+record="$root/page-scripts.version"
+scripts=(page-pool.js page-pool-navigation.js)
+
+from_release() {
+  local version="$1" work
+  work="$(mktemp -d)"
+  (cd "$work" && npm pack "hotwire-page-pool@$version" --silent >/dev/null && tar -xzf ./*.tgz)
+  echo "$work/package/native-scripts"
+}
+
+case "${1:-}" in
+  --from)
+    source_dir="${2:?$(usage)}/native-scripts"
+    for script in "${scripts[@]}"; do cp "$source_dir/$script" "$assets/$script"; done
+    echo "local" > "$record"
+    ;;
+  --check)
+    version="$(cat "$record")"
+    if [ "$version" = "local" ]; then
+      echo "page scripts were copied from a local checkout, not a release" >&2
+      exit 1
+    fi
+    source_dir="$(from_release "$version")"
+    for script in "${scripts[@]}"; do
+      cmp -s "$source_dir/$script" "$assets/$script" || { echo "$script differs from hotwire-page-pool $version" >&2; exit 1; }
+    done
+    echo "page scripts match hotwire-page-pool $version"
+    ;;
+  ""|-h|--help)
+    usage
+    ;;
+  *)
+    source_dir="$(from_release "$1")"
+    for script in "${scripts[@]}"; do cp "$source_dir/$script" "$assets/$script"; done
+    echo "$1" > "$record"
+    ;;
+esac
