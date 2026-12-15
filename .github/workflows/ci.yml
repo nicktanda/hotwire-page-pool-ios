@@ -32,3 +32,12 @@ jobs:
 
       - name: Run tests
         run: xcodebuild test -scheme HotwirePagePool -destination "platform=iOS Simulator,name=iPhone 17" -retry-tests-on-failure -test-iterations 2 | xcpretty && exit ${PIPESTATUS[0]}
+
+  demo:
+    name: Demo app
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Build the demo app
+        run: xcodebuild -project Demo/Demo.xcodeproj -scheme Demo -destination "generic/platform=iOS Simulator" build CODE_SIGNING_ALLOWED=NO | xcpretty && exit ${PIPESTATUS[0]}
