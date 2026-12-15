@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D0000000000000000000B001 /* HotwireNative in Frameworks */ = {isa = PBXBuildFile; productRef = D0000000000000000000C001 /* HotwireNative */; };
+		D0000000000000000000B001 /* HotwirePagePool in Frameworks */ = {isa = PBXBuildFile; productRef = D0000000000000000000C001 /* HotwirePagePool */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,7 +40,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D0000000000000000000B001 /* HotwireNative in Frameworks */,
+				D0000000000000000000B001 /* HotwirePagePool in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -83,7 +83,7 @@
 			);
 			name = Demo;
 			packageProductDependencies = (
-				D0000000000000000000C001 /* HotwireNative */,
+				D0000000000000000000C001 /* HotwirePagePool */,
 			);
 			productName = Demo;
 			productReference = D0000000000000000000A001 /* Demo.app */;
@@ -109,7 +109,7 @@
 			mainGroup = D0000000000000000000A003;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				D0000000000000000000C002 /* XCRemoteSwiftPackageReference "hotwire-native-ios" */,
+				D0000000000000000000C002 /* XCLocalSwiftPackageReference ".." */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D0000000000000000000A004 /* Products */;
@@ -240,22 +240,17 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		D0000000000000000000C002 /* XCRemoteSwiftPackageReference "hotwire-native-ios" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/hotwired/hotwire-native-ios";
-			requirement = {
-				kind = exactVersion;
-				version = 1.2.2;
-			};
+/* Begin XCLocalSwiftPackageReference section */
+		D0000000000000000000C002 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
 		};
-/* End XCRemoteSwiftPackageReference section */
+/* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		D0000000000000000000C001 /* HotwireNative */ = {
+		D0000000000000000000C001 /* HotwirePagePool */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = D0000000000000000000C002 /* XCRemoteSwiftPackageReference "hotwire-native-ios" */;
-			productName = HotwireNative;
+			productName = HotwirePagePool;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
